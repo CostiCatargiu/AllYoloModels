@@ -35,7 +35,7 @@ def get_args_parser(add_help=True):
     parser.add_argument('--classes', nargs='+', type=int, help='filter by classes, e.g. --classes 0, or --classes 0 2 3.')
     parser.add_argument('--agnostic-nms', action='store_true', help='class-agnostic NMS.')
     parser.add_argument('--project', default='runs/inference', help='save inference results to project/name.')
-    parser.add_argument('--name', default='exp', help='save inference results to project/name.')
+    parser.add_argument('--name', default='exp_trafficp', help='save inference results to project/name.')
     parser.add_argument('--hide-labels', default=False, action='store_true', help='hide labels.')
     parser.add_argument('--hide-conf', default=False, action='store_true', help='hide confidences.')
     parser.add_argument('--half', action='store_true', help='whether to use FP16 half-precision inference.')
@@ -63,7 +63,7 @@ def run(weights=osp.join(ROOT, 'yolov6s.pt'),
         classes=None,
         agnostic_nms=False,
         project=osp.join(ROOT, 'runs/inference'),
-        name='exp',
+        name='exp_trafficp',
         hide_labels=False,
         hide_conf=False,
         half=False,
@@ -83,7 +83,7 @@ def run(weights=osp.join(ROOT, 'yolov6s.pt'),
         classes: Filter by class: --class 0, or --class 0 2 3
         agnostic_nms: Class-agnostic NMS
         project: Save results to project/name
-        name: Save results to project/name, e.g. 'exp'
+        name: Save results to project/name, e.g. 'exp_trafficp'
         line_thickness: Bounding box thickness (pixels), e.g. 3
         hide_labels: Hide labels, e.g. False
         hide_conf: Hide confidences

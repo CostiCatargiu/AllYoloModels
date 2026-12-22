@@ -46,7 +46,7 @@ if [[ "$select_model" == *"yolov5"* ]]; then
     fi
 
 elif [[ "$select_model" == *"yolov6"* ]]; then
-    folder_path="$current_location/YoloModels/YoloV6/"
+    folder_path="$current_location/YoloModels/YoloV6"
     if [ -d "$folder_path" ]; then
         read -p "Folder already exists. Do you want to delete it and clone again? (y/n): " answer
         if [ "$answer" = "y" ]; then
@@ -56,8 +56,41 @@ elif [[ "$select_model" == *"yolov6"* ]]; then
             name="$current_location/YoloModels/YOLOv6"
             rename="$current_location/YoloModels/YoloV6"
             mv "$name" "$rename"
-            cd "$current_location/YoloModels/YoloV6"
-            pip install -r requirements.txt
+            cd "$current_location/YoloModels/YoloV6" && pip install -r requirements.txt
+            git clone https://github.com/Linaom1214/TensorRT-For-YOLO-Series.git
+            inferFile="$current_location/YoloModels/YoloV6/tools/infer.py"
+            evalFile="$current_location/YoloModels/YoloV6/tools/eval.py"
+            trainFile="$current_location/YoloModels/YoloV6/tools/train.py"
+            dstPath="."
+            cp "$inferFile" "$dstPath"
+            cp "$evalFile" "$dstPath"
+            cp "$trainFile" "$dstPath"
+
+            DIR="$current_location/ExperimentalResults/YoloV6/weights"
+            FILES=("yolov6s.onnx" "yolov6n.onnx" "yolov6m.onnx" "yolov6l.onnx")
+            URLS=("https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6s.onnx"
+                  "https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6n.onnx"
+                  "https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6m.onnx"
+                  "https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6l.onnx")
+            cd "$DIR" || exit
+            # Check if files are present, and download if not
+            for i in "${!FILES[@]}"; do
+                FILE="${FILES[$i]}"
+                URL="${URLS[$i]}"
+                if [ ! -f "$FILE" ]; then
+                    echo "$FILE not found. Downloading..."
+                    wget "$URL"
+                    echo "Downloaded $FILE"
+                else
+                    echo "$FILE already exists."
+                fi
+            done
+            util="$current_location/InferenceScripts/YoloV6/utils.py"
+            trt="$current_location/InferenceScripts/YoloV6/trt.py"
+            dstutil="$current_location/YoloModels/YoloV6/TensorRT-For-YOLO-Series/utils"
+            dstrt="$current_location/YoloModels/YoloV6/TensorRT-For-YOLO-Series"
+            cp "$util" "$dstutil"
+            cp "$trt" "$dstrt"
         else
             echo "Exiting without cloning."
         fi
@@ -66,16 +99,44 @@ elif [[ "$select_model" == *"yolov6"* ]]; then
       name="$current_location/YoloModels/YOLOv6"
       rename="$current_location/YoloModels/YoloV6"
       mv "$name" "$rename"
-      cd "$current_location/YoloModels/YoloV6"
-      pip install -r requirements.txt
+      cd "$current_location/YoloModels/YoloV6" && pip install -r requirements.txt
+      git clone https://github.com/Linaom1214/TensorRT-For-YOLO-Series.git
+      inferFile="$current_location/YoloModels/YoloV6/tools/infer.py"
+      evalFile="$current_location/YoloModels/YoloV6/tools/eval.py"
+      trainFile="$current_location/YoloModels/YoloV6/tools/train.py"
+      dstPath="."
+      cp "$inferFile" "$dstPath"
+      cp "$evalFile" "$dstPath"
+      cp "$trainFile" "$dstPath"
+
+      DIR="$current_location/ExperimentalResults/YoloV6/weights"
+      FILES=("yolov6s.onnx" "yolov6n.onnx" "yolov6m.onnx" "yolov6l.onnx")
+      URLS=("https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6s.onnx"
+          "https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6n.onnx"
+          "https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6m.onnx"
+          "https://github.com/meituan/YOLOv6/releases/download/0.2.0/yolov6l.onnx")
+        cd "$DIR" || exit
+        # Check if files are present, and download if not
+        for i in "${!FILES[@]}"; do
+            FILE="${FILES[$i]}"
+            URL="${URLS[$i]}"
+            if [ ! -f "$FILE" ]; then
+                echo "$FILE not found. Downloading..."
+                wget "$URL"
+                echo "Downloaded $FILE"
+            else
+                echo "$FILE already exists."
+            fi
+        done
+
+        util="$current_location/InferenceScripts/YoloV6/utils.py"
+        trt="$current_location/InferenceScripts/YoloV6/trt.py"
+        dstutil="$current_location/YoloModels/YoloV6/TensorRT-For-YOLO-Series/utils"
+        dstrt="$current_location/YoloModels/YoloV6/TensorRT-For-YOLO-Series"
+        cp "$util" "$dstutil"
+        cp "$trt" "$dstrt"
+
     fi
-    inferFile="$current_location/YoloModels/YoloV6/tools/infer.py"
-    evalFile="$current_location/YoloModels/YoloV6/tools/eval.py"
-    trainFile="$current_location/YoloModels/YoloV6/tools/train.py"
-    dstPath="."
-    cp "$inferFile" "$dstPath"
-    cp "$evalFile" "$dstPath"
-    cp "$trainFile" "$dstPath"
 
 
 elif [[ "$select_model" == *"yolov7"* ]]; then
@@ -91,6 +152,8 @@ elif [[ "$select_model" == *"yolov7"* ]]; then
             mv "$name" "$rename"
             cd "$current_location/YoloModels/YoloV7"
             downloadCCOCOannotations
+            git clone https://github.com/Linaom1214/tensorrt-python.git
+
         else
             echo "Exiting without cloning."
         fi
@@ -102,6 +165,7 @@ elif [[ "$select_model" == *"yolov7"* ]]; then
       cd "$current_location/YoloModels/YoloV7"
       pip install -r requirements.txt
       downloadCCOCOannotations
+      git clone https://github.com/Linaom1214/tensorrt-python.git
     fi
 
 elif [[ "$select_model" == *"yolov8"* ]]; then
@@ -140,8 +204,8 @@ elif [[ "$select_model" == *"yolov9"* ]]; then
             name="$current_location/YoloModels/yolov9"
             rename="$current_location/YoloModels/YoloV9"
             mv "$name" "$rename"
-            cd "$current_location/YoloModels/YoloV9"
-            pip install -r requirements.txt
+#            cd "$current_location/YoloModels/YoloV10"
+#            pip install -r requirements.txt
         else
             echo "Exiting without cloning."
         fi
@@ -150,8 +214,8 @@ elif [[ "$select_model" == *"yolov9"* ]]; then
       name="$current_location/YoloModels/yolov9"
       rename="$current_location/YoloModels/YoloV9"
       mv "$name" "$rename"
-      cd "$current_location/YoloModels/YoloV9"
-      pip install -r requirements.txt
+#      cd "$current_location/YoloModels/YoloV9"
+#      pip install -r requirements.txt
     fi
 
 elif [[ "$select_model" == *"yolov10"* ]]; then

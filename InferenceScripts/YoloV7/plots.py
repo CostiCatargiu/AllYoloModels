@@ -2,7 +2,7 @@
 
 import glob
 import math
-import os
+import os, sys
 import random
 from copy import copy
 from pathlib import Path
@@ -21,20 +21,15 @@ from scipy.signal import butter, filtfilt
 from utils.general import xywh2xyxy, xyxy2xywh
 from utils.metrics import fitness
 
+sys.path.append('../../InferenceScripts')
+from UtilFunctions import generate_color_mapping, compute_brightness, best_text_color, get_class_names
 
-color_label = {
-    "green": (0, 255, 0),
-    "blue": (255, 0, 0),
-    "white": (255, 255, 255),
-    "black": (0, 0, 0),
-    "cyan": (255, 255, 0),
-    "magenta": (255, 0, 255),
-    "gray": (128, 128, 128),
-    "roboflow": (255, 117, 26)  # Example specific color (in BGR, not RGB)
-}
 
 labelSize = int(os.environ.get('LABEL_SIZE'))
-labelColor = os.environ.get('LABEL_COLOR')
+class_names = get_class_names()
+class_names = [item.lower() for item in class_names]
+txtcolor = generate_color_mapping(len(class_names))
+
 
 # Settings
 matplotlib.rc('font', **{'size': 11})
@@ -73,7 +68,13 @@ def plot_one_box(x, img, color=None, label=None):
     # Plots one bounding box on image img
     # tl = line_thickness or round(0.002 * (img.shape[0] + img.shape[1]) / 2) + 1  # line/font thickness
     tl = labelSize
-    txtColor = color_label[labelColor]
+
+    label = label.lower()
+    name_parts = label.rsplit(' ', 1)
+    c = class_names.index(name_parts[0])
+    color = txtcolor[c]
+    txt_color = best_text_color(color)
+
     color = color or [random.randint(0, 255) for _ in range(3)]
     p1, p2 = (int(x[0]), int(x[1])), (int(x[2]), int(x[3]))
     cv2.rectangle(img, p1, p2, color, thickness=tl, lineType=cv2.LINE_AA)
@@ -87,7 +88,7 @@ def plot_one_box(x, img, color=None, label=None):
                     label, (p1[0], p1[1] - 2 if outside else p1[1] + h + 2),
                     0,
                     tl / 3,
-                    txtColor,
+                    txt_color,
                     thickness=tf,
                     lineType=cv2.LINE_AA)
 
@@ -421,7 +422,7 @@ def plot_results_overlay(start=0, stop=0):  # from utils.plots import *; plot_re
 
 
 def plot_results(start=0, stop=0, bucket='', id=(), labels=(), save_dir=''):
-    # Plot training 'results*.txt'. from utils.plots import *; plot_results(save_dir='runs/train/exp')
+    # Plot training 'results*.txt'. from utils.plots import *; plot_results(save_dir='runs/train/exp_trafficp')
     fig, ax = plt.subplots(2, 5, figsize=(12, 6), tight_layout=True)
     ax = ax.ravel()
     s = ['Box', 'Objectness', 'Classification', 'Precision', 'Recall',

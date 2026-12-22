@@ -67,6 +67,9 @@ def generate_color_mapping(num_classes: int) -> List[Tuple[int, ...]]:
     :param num_classes: The number of classes in the dataset.
     :return:            List of RGB colors for each class.
     """
-    cmap = plt.cm.get_cmap("gist_rainbow", num_classes)
+    # Get the colormap
+    cmap = plt.get_cmap("gist_rainbow", num_classes)
+
+    # Generate colors
     colors = [cmap(i, bytes=True)[:3][::-1] for i in range(num_classes)]
     return [tuple(int(v) for v in c) for c in colors]

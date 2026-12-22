@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "allyolo"
+version = "2.0.0"
+description = "One interface to train, evaluate, run and compare YOLO-family object detectors"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "Constantin Catargiu" }]
+license = { text = "MIT" }
+dependencies = ["pyyaml>=5.4"]
+
+[project.optional-dependencies]
+pretty = ["rich>=12"]
+web = ["fastapi>=0.100", "uvicorn[standard]>=0.23"]
+dev = ["pytest>=7", "rich>=12"]
+
+[project.scripts]
+allyolo = "allyolo.cli:main"
+
+[tool.setuptools]
+packages = ["allyolo", "allyolo.backends", "allyolo.runners", "allyolo.web"]
+
+[tool.setuptools.package-data]
+allyolo = ["catalog.yaml", "model_stats.yaml", "web/static/*", "web/static/assets/*", "pipeline/*"]

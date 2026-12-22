@@ -12,6 +12,7 @@ import torch
 project_path = '/home/constantin/Doctorat/YoloModels/YoloLib2/InferenceScripts/'
 sys.path.append(project_path)
 from UtilFunctions import CalcFPS, get_nas_fps
+display_info = int(os.environ.get('DISPLAY_INFO'))
 
 from super_gradients.training.utils.predict import (
     ImagePoseEstimationPrediction,
@@ -225,11 +226,13 @@ class Pipeline(ABC):
             model_output = self.model(torch_inputs)
             t2 = time.time()
             predictions = self._decode_model_output(model_output, model_input=torch_inputs)
-            avgfps = (1.0 / (t2 - t1))
             inf_time = t2-t1
             fps_calculator.update(1.0 / (t2 - t1))
             avg_fps = fps_calculator.accumulate()
-            get_nas_fps(avg_fps, inf_time)
+            if display_info == 1:
+                get_nas_fps(avg_fps, inf_time)
+            else:
+                print("Average FPS:", avg_fps)
 
         # Postprocess
         postprocessed_predictions = []

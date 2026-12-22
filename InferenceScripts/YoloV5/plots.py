@@ -1,6 +1,6 @@
 import contextlib
 import math
-import os
+import os, sys
 from copy import copy
 from pathlib import Path
 from urllib.error import URLError
@@ -20,24 +20,18 @@ from utils.general import (CONFIG_DIR, FONT, LOGGER, check_font, check_requireme
 from utils.metrics import fitness
 from utils.segment.general import scale_image
 
+sys.path.append('../../../InferenceScripts')
+from UtilFunctions import generate_color_mapping, compute_brightness, best_text_color, get_class_names
+
 # Settings
 RANK = int(os.getenv('RANK', -1))
 matplotlib.rc('font', **{'size': 11})
 matplotlib.use('Agg')  # for writing to files only
 
-color_label = {
-    "green": (0, 255, 0),
-    "blue": (255, 0, 0),
-    "white": (255, 255, 255),
-    "black": (0, 0, 0),
-    "cyan": (255, 255, 0),
-    "magenta": (255, 0, 255),
-    "gray": (128, 128, 128),
-    "roboflow": (255, 117, 26)  # Example specific color (in BGR, not RGB)
-}
-
 labelSize = int(os.environ.get('LABEL_SIZE'))
-labelColor = os.environ.get('LABEL_COLOR')
+
+class_names = get_class_names()
+class_names = [item.lower() for item in class_names]
 
 class Colors:
     # Ultralytics color palette https://ultralytics.com/
@@ -91,11 +85,15 @@ class Annotator:
             self.im = im
         # self.lw = line_width or max(round(sum(im.shape) / 3 * 0.001), 2)  # line width
         self.lw = labelSize
-        self.txtcolor = color_label[labelColor]
+        self.txtcolor = generate_color_mapping(len(class_names))
 
     def box_label(self, box, label='', color=(0, 0, 0)):
         # Add one xyxy box to image with label
-        txt_color = self.txtcolor
+        label = label.lower()
+        name_parts = label.rsplit(' ', 1)
+        c = class_names.index(name_parts[0])
+        color = self.txtcolor[c]
+        txt_color = best_text_color(color)
         if self.pil or not is_ascii(label):
             self.draw.rectangle(box, width=4, outline=color)  # box
             if label:
@@ -193,7 +191,7 @@ class Annotator:
         return np.asarray(self.im)
 
 
-def feature_visualization(x, module_type, stage, n=32, save_dir=Path('runs/detect/exp')):
+def feature_visualization(x, module_type, stage, n=32, save_dir=Path('runs/detect/exp_trafficp')):
     """
     x:              Features to be visualized
     module_type:    Module type

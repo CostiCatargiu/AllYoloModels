@@ -86,7 +86,7 @@ if [[ "$select_model" == *"yolov5"* ]]; then
         --cfg models/$select_model.yaml \
         --weights $weight\
         --project $experimetsPath/YoloV5/train \
-        --name exp
+        --name exp_trafficp
 
 elif [[ "$select_model" == *"yolov6"* ]]; then
     cd "$current_location/YoloModels/YoloV6/"
@@ -98,7 +98,7 @@ elif [[ "$select_model" == *"yolov6"* ]]; then
         --device 0 \
         --eval-interval 5 \
         --output-dir $experimetsPath/YoloV6/train \
-        --name exp\
+        --name exp_trafficp\
 
 
 elif [[ "$select_model" == *"yolov7"* ]]; then
@@ -126,7 +126,7 @@ elif [[ "$select_model" == *"yolov7"* ]]; then
         --data $datasetPath \
         --weights $weight \
         --project $experimetsPath/YoloV7/train \
-        --name exp
+        --name exp_trafficp
 
 elif [[ "$select_model" == *"yolov8"* ]]; then
     if [ -z "$weights" ]; then
@@ -145,7 +145,7 @@ elif [[ "$select_model" == *"yolov8"* ]]; then
         epochs=$epochs \
         batch=$batchSize\
         project=$experimetsPath/YoloV8/train \
-        name=exp
+        name=exp_trafficp
 #        cos_lr=True\
 #        box=0.05 \
 #        mixup=0.2\
@@ -180,7 +180,7 @@ elif [[ "$select_model" == *"yolov9"* && "$select_model" != *"converted"* ]]; th
         --hyp hyp.scratch-high.yaml  \
         --weights $weight \
         --project $experimetsPath/YoloV9/train\
-        --name exp \
+        --name exp_trafficp \
         --close-mosaic 15\
         --patience 30 \
 
@@ -211,7 +211,7 @@ elif [[ "$select_model" == *"gelan"* || "$select_model" == *"converted"* ]]; the
         --hyp hyp.scratch-high.yaml  \
         --weights $weight \
         --project $experimetsPath/YoloV9/trainGelan \
-        --name exp \
+        --name exp_trafficp \
         --close-mosaic 15\
         --patience 30
 
@@ -241,7 +241,7 @@ elif [[ "$select_model" == *"yolov10"* ]]; then
         epochs=$epochs \
         batch=$batchSize\
         project=$experimetsPath/YoloV10/train \
-        name=exp
+        name=exp_trafficp
 #        cos_lr=True\
 #        box=0.05 \
 #        mixup=0.2\

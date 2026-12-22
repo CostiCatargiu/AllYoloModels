@@ -26,7 +26,6 @@ maxCompareFrames = int(os.environ.get('NR_COMPARE_FRAMES'))
 weights_used = os.environ.get('WEIGHTS_USED')
 box_similarity = int(os.environ.get('BOX_SIMILARITY'))
 
-
 video_path = ""
 initialypos = int(os.environ.get('INITIALYPOS'))
 frames_extract = []
@@ -34,6 +33,78 @@ frames_extract = []
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 yaml_file_path = os.path.join(current_dir, '../parameters.yaml')
+
+colorss = [
+    {"name": "Red", "rgb": (255, 0, 0)},
+    {"name": "Orange", "rgb": (255, 165, 0)},
+    {"name": "Blue", "rgb": (0, 0, 255)},
+    {"name": "Black", "rgb": (0, 0, 0)},
+    {"name": "Purple", "rgb": (128, 0, 128)},
+    {"name": "Green", "rgb": (0, 128, 0)},
+    {"name": "Magenta", "rgb": (255, 0, 255)},
+    {"name": "Pink", "rgb": (255, 192, 203)}
+]
+
+from typing import List, Tuple
+import random
+
+
+def generate_color_mapping(num_classes: int) -> List[Tuple[int, ...]]:
+    """Generate a unique BGR color for each class from a predefined list of 10 colors
+    and additional generated colors if needed.
+
+    :param num_classes: The number of classes in the dataset.
+    :return:            List of BGR colors for each class.
+    """
+    # Predefined list of 10 BGR colors
+    predefined_colors = [
+    (255, 0, 0),    # Red
+    (0, 255, 0),    # Green
+    (0, 0, 255),    # Blue
+    (255, 255, 0),  # Yellow
+    (255, 0, 255),  # Magenta
+    (0, 255, 255),  # Cyan
+    (128, 0, 128),  # Purple
+    (255, 165, 0),  # Orange
+    (128, 128, 0),  # Olive
+    (0, 128, 128)   # Teal
+]
+
+    # If the number of classes is less than or equal to 10, return the predefined colors
+    if num_classes <= len(predefined_colors):
+        return predefined_colors[:num_classes]
+
+    # Generate additional colors if num_classes > 10
+    additional_colors = []
+    for _ in range(num_classes - len(predefined_colors)):
+        color = tuple(random.randint(0, 255) for _ in range(3))
+        while color in predefined_colors or color in additional_colors:
+            color = tuple(random.randint(0, 255) for _ in range(3))
+        additional_colors.append(color)
+
+    return predefined_colors + additional_colors
+
+def best_text_color(background_color: Tuple[int, int, int]) -> Tuple[int, int, int]:
+    """Determine the best color for text to be visible on a given background color.
+
+    :param background_color: RGB values of the background color.
+    :return: RGB values of the best text color for the given background color.
+    """
+
+    # If the brightness is greater than 0.5, use black text; otherwise, use white text.
+    if compute_brightness(background_color) > 0.5:
+        return (0, 0, 0)  # Black
+    else:
+        return (255, 255, 255)  # White
+
+
+def compute_brightness(color: Tuple[int, int, int]) -> float:
+    """Computes the brightness of a given color in RGB format. From https://alienryderflex.com/hsp.html
+
+    :param color: A tuple of three integers representing the RGB values of the color.
+    :return: The brightness of the color.
+    """
+    return (0.299 * color[0] + 0.587 * color[1] + 0.114 * color[0]) / 255
 
 # Function to read the YAML file
 def read_yaml(file_path):
@@ -104,14 +175,15 @@ def draw_text(
     return text_size
 
 def show_details(p, im0, dets, inference_time, avg_fps):
-    global nrFrames, frames, yolo_model, conf_thr, metric_thr, device_name, classesCount, countFlag, font_thickness, fontScale, posScale, fps_list, inf_list, initialypos
+    global nrFrames, frames, yolo_model, conf_thr, metric_thr, device_name, classesCount, countFlag, font_thickness, fontScale, posScale, fps_list, inf_list, initialypos, colorss
     nrFrames = get_nr_frames()
     frames +=1
     avg_fps = int(round(avg_fps))
     fps_list.append(avg_fps)
     inference_time_ms = inference_time *1000
     inf_list.append(inference_time_ms)
-
+    # dets = [item.lower() for item in dets]
+    dets = [item.lower() if isinstance(item, str) else item for item in dets]
     draw_text(im0, f"{device_name} | Model: {yolo_model}", pos=(20, initialypos), font_scale=fontScale,
               text_color=colors(15,True), text_color_bg=(255, 255, 255), font_thickness=font_thickness,)
 
@@ -131,13 +203,15 @@ def show_details(p, im0, dets, inference_time, avg_fps):
         # total_det=sum(nr_dets)
         total_det = sum([int(i) for i in nr_dets if type(i)== int or i.isdigit()])
         for i in range(0, len(classesCount)):
+            color = colorss[i]  # Use modulo to cycle through colors if classesCount is longer than colors
+            rgb = color["rgb"]
             draw_text(im0, f"{classesCount[i]}:{nr_dets[i]}",
-                      pos=(20, initialypos+posScale*(i+2)), font_scale=fontScale,
-                      text_color=colors(i,True), text_color_bg=(255, 255, 255), font_thickness=font_thickness, )
+                      pos=(20, initialypos + posScale * (i + 2)), font_scale=fontScale,
+                      text_color=rgb, text_color_bg=(255, 255, 255), font_thickness=font_thickness)
 
         draw_text(im0, f"total: {total_det}",
-                  pos=(20, initialypos+posScale*(len(classesCount)+2)), font_scale=fontScale,
-                  text_color=colors(i,True), text_color_bg=(255, 255, 255), font_thickness=font_thickness, )
+                  pos=(20, initialypos + posScale * (len(classesCount) + 2)), font_scale=fontScale,
+                  text_color=(100, 149, 237), text_color_bg=(255, 255, 255), font_thickness=font_thickness)
 
     cv2.imshow(str(p), im0)
     if cv2.waitKey(1) & 0xFF == ord('q'):
@@ -146,7 +220,61 @@ def show_details(p, im0, dets, inference_time, avg_fps):
         cv2.destroyAllWindows()
     return im0
 
-def show_detailsNAS(im0):
+def show_detailsV7(im0, dets, inference_time, avg_fps):
+    global nrFrames, frames, yolo_model, conf_thr, metric_thr, device_name, classesCount, countFlag, font_thickness, fontScale, posScale, fps_list, inf_list, initialypos
+    nrFrames = get_nr_frames()
+    frames +=1
+    avg_fps = int(round(avg_fps))
+    fps_list.append(avg_fps)
+    inference_time_ms = inference_time * 1000
+    inf_list.append(inference_time_ms)
+    counts = {}
+    for item in dets:
+        if item in counts:
+            counts[item] += 1
+        else:
+            counts[item] = 1
+    result = []
+    for key, value in counts.items():
+        result.extend([value, key])
+
+    draw_text(im0, f"{device_name} | Model: {yolo_model}", pos=(20, initialypos), font_scale=fontScale,
+              text_color=colors(15,True), text_color_bg=(255, 255, 255), font_thickness=font_thickness)
+
+    draw_text(im0, f"Frames: {frames}/{nrFrames} | FPS: {avg_fps:0.1f}  | Time: {inference_time_ms:0.1f}ms/frame", pos=(20, initialypos+posScale), font_scale=fontScale,
+              text_color=(204, 85, 17), text_color_bg=(255, 255, 255), font_thickness=font_thickness)
+
+    if countFlag =='ok':
+        nr_dets = []
+        for i in range(0, len(classesCount)):
+            ok = 0
+            for j in range(0, (len(result))):
+                if result[j] == classesCount[i] or str(result[j])[:-1] == classesCount[i]:
+                    nr_dets.append(str(result[j-1]))
+                    ok = 1
+            if ok == 0:
+                nr_dets.append('0')
+        # total_det=sum(nr_dets)
+        total_det = sum([int(i) for i in nr_dets if type(i)== int or i.isdigit()])
+        for i in range(0, len(classesCount)):
+            color = colorss[i]  # Use modulo to cycle through colors if classesCount is longer than colors
+            rgb = color["rgb"]
+            draw_text(im0, f"{classesCount[i]}:{nr_dets[i]}",
+                      pos=(20, initialypos + posScale * (i + 2)), font_scale=fontScale,
+                      text_color=rgb, text_color_bg=(255, 255, 255), font_thickness=font_thickness)
+
+        draw_text(im0, f"total: {total_det}",
+                  pos=(20, initialypos + posScale * (len(classesCount) + 2)), font_scale=fontScale,
+                  text_color=(100, 149, 237), text_color_bg=(255, 255, 255), font_thickness=font_thickness)
+
+    cv2.imshow("result", im0)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        exit(1)
+    if frames == nrFrames:
+        cv2.destroyAllWindows()
+    return im0
+
+def show_detailsNAS(im0,dets):
 
     global nas_time, nas_fps, nrFrames, frames, yolo_model, conf_thr, metric_thr, device_name, classesCount, countFlag, font_thickness, fontScale, posScale, fps_list, inf_list, initialypos
     nrFrames = get_nr_frames()
@@ -157,14 +285,6 @@ def show_detailsNAS(im0):
     fps_list.append(avg_fps)
     inference_time_ms = inference_time *1000
     inf_list.append(inference_time_ms)
-    with open("/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/infer/dets.txt", 'r') as f:
-        data = f.read()
-
-    classes = data.split()
-    word_count = Counter(classes)
-    dets = []
-    for word, count in word_count.items():
-        dets.extend([str(count), word])
 
     draw_text(im0, f"{device_name} | Model: {yolo_model}", pos=(20, initialypos), font_scale=fontScale,
               text_color=colors(15,True), text_color_bg=(255, 255, 255), font_thickness=font_thickness,)
@@ -187,15 +307,18 @@ def show_detailsNAS(im0):
         # total_det=sum(nr_dets)
         total_det = sum([int(i) for i in nr_dets if type(i)== int or i.isdigit()])
         for i in range(0, len(classesCount)):
+            color = colorss[i]  # Use modulo to cycle through colors if classesCount is longer than colors
+            rgb = color["rgb"]
             draw_text(im0, f"{classesCount[i]}:{nr_dets[i]}",
-                      pos=(20, initialypos+posScale*(i+2)), font_scale=fontScale,
-                      text_color=colors(100+i*10), text_color_bg=(255, 255, 255), font_thickness=font_thickness, )
+                      pos=(20, initialypos + posScale * (i + 2)), font_scale=fontScale,
+                      text_color=rgb, text_color_bg=(255, 255, 255), font_thickness=font_thickness)
 
         draw_text(im0, f"total: {total_det}",
-                  pos=(20, initialypos+posScale*(len(classesCount)+2)), font_scale=fontScale,
-                  text_color=colors(231,True), text_color_bg=(255, 255, 255), font_thickness=font_thickness, )
+                  pos=(20, initialypos + posScale * (len(classesCount) + 2)), font_scale=fontScale,
+                  text_color=(100, 149, 237), text_color_bg=(255, 255, 255), font_thickness=font_thickness)
 
-    cv2.imshow("result", im0)
+    im0_resized = cv2.resize(im0, (1280, 720))
+    cv2.imshow("result", im0_resized)
     if cv2.waitKey(1) & 0xFF == ord('q'):
         exit(1)
     if frames == nrFrames:
@@ -236,8 +359,6 @@ def avg_time(path):
         f.write(f"\nVideo used for inference: {video_path}")
         f.write(f"\nWeights used for inference: {weights_used}")
 
-
-
 def average_conf(dets_list, coord_list, path):
     global frames_extract
     if 'yolov8' not in yolo_model:
@@ -250,33 +371,56 @@ def average_conf(dets_list, coord_list, path):
             new_data.append(new_sublist)
     else:
         new_data = coord_list
-        # print(new_data)
 
-    if 'yolov10' or 'yolov8' or "yolonas" in yolo_model:
-        with open(dataset_path, 'r') as file:
-            data = yaml.safe_load(file)
-            nc = data['names']
+    with open(dataset_path, 'r') as file:
+        data = yaml.safe_load(file)
+        nc = data['names']
+        nc = [item.lower() for item in nc]
+
+    if 'yolov10' in yolo_model or 'yolov8' in yolo_model or 'yolo_nas' in yolo_model:
         # Create a dictionary to map categories to numbers
         category_mapping = {category: index for index, category in enumerate(nc)}
 
         # Verify the contents of the category mapping
-        print("Category Mapping:", category_mapping)
+        # print("Category Mapping:", category_mapping)
 
         # Convert the input list according to the mapping
         converted_list = []
         for sublist in dets_list:
             converted_sublist = []
             for item in sublist:
-                category, value = item.split()
+                category, value = item.rsplit(' ', 1)
+                category=category.lower()
                 converted_sublist.append(category_mapping[category])
                 converted_sublist.append(float(value))
             converted_list.append(converted_sublist)
 
         dets_list = converted_list
+    else:
+        print("ok")
+
+    if 'yolov6' in yolo_model:
+        new_list = []
+        for sub_list in dets_list:
+            new_sub_list = []
+            for i in range(len(sub_list)):
+                if i % 2 == 0:  # Class name index
+                    new_sub_list.append(int(sub_list[i]))
+                else:  # Class score index
+                    new_sub_list.append(sub_list[i])
+            new_list.append(new_sub_list)
+        dets_list = new_list
+
+    unique_class_names = set()
+    for sublist in dets_list:
+        for item in sublist:
+            if isinstance(item, int):  # Only consider integers as class names
+                unique_class_names.add(item)
+    mapped_names = [nc[i] for i in unique_class_names if i < len(nc)]
 
     # Load class names from YAML file
     with open(dataset_path, 'r') as file:
-        class_names = [name.capitalize() for name in yaml.safe_load(file)['names']]
+        class_names = [name.lower() for name in yaml.safe_load(file)['names']]
 
     # Specify the inferior limit
     inferior_limit = float(conf_thr)
@@ -295,9 +439,8 @@ def average_conf(dets_list, coord_list, path):
 
     # Calculate the average precision for each class
     overall_average_precisions = {
-        class_id: overall_precision_sums[class_id] / overall_detection_counts[class_id] if overall_detection_counts[
-                                                                                               class_id] > 0 else 0 for
-        class_id in overall_precision_sums}
+        class_id: overall_precision_sums[class_id] / overall_detection_counts[class_id] if overall_detection_counts[class_id] > 0 else 0 for class_id in overall_precision_sums
+    }
 
     # Total number of detections
     total_detections = sum(overall_detection_counts.values())
@@ -309,39 +452,42 @@ def average_conf(dets_list, coord_list, path):
     filtered_thresholds = [thr for thr in thresholds if thr[0] >= inferior_limit]
 
     # Function to get the summary for a given threshold range
-    def get_summary(data, class_names, lower_thr, upper_thr):
-        precision_sums = {i: 0 for i in range(len(class_names))}
-        detection_counts = {i: 0 for i in range(len(class_names))}
+    def get_summary(data, class_ids, lower_thr, upper_thr):
+        precision_sums = {i: 0 for i in class_ids}
+        detection_counts = {i: 0 for i in class_ids}
 
         for sublist in data:
             for i in range(0, len(sublist), 2):
                 class_id = sublist[i]
                 precision = float(sublist[i + 1])
-                if lower_thr < precision <= upper_thr:
+                if class_id in class_ids and lower_thr < precision <= upper_thr:
                     precision_sums[class_id] += precision
                     detection_counts[class_id] += 1
 
         average_precisions = {
-            class_id: (precision_sums[class_id] / detection_counts[class_id]) if detection_counts[class_id] > 0 else 0
-            for
-            class_id in precision_sums}
+            class_id: (precision_sums[class_id] / detection_counts[class_id]) if detection_counts[class_id] > 0 else 0 for class_id in precision_sums
+        }
 
         return detection_counts, average_precisions
 
+    # Only include classes that were detected
+    detected_classes = [class_names.index(name) for name in mapped_names]
+
     # Track the interval with the most predictions for each class
-    max_detections = {i: 0 for i in range(len(class_names))}
-    max_interval = {i: None for i in range(len(class_names))}
-    max_avg_precisions = {i: 0 for i in range(len(class_names))}
+    max_detections = {i: 0 for i in detected_classes}
+    max_interval = {i: None for i in detected_classes}
+    max_avg_precisions = {i: 0 for i in detected_classes}
 
     # Gather results for each threshold range
     results = []
     for lower_thr, upper_thr in filtered_thresholds:
-        detection_counts, average_precisions = get_summary(dets_list, class_names, lower_thr, upper_thr)
+        detection_counts, average_precisions = get_summary(dets_list, detected_classes, lower_thr, upper_thr)
         results.append(
             f"\nTotal number of detections and average of confidence score between {lower_thr} and {upper_thr} for each class.\n")
-        results.append(f"{'Class':<10} {'AvgP':<10} {'NrDet':<10}\n")
-        for class_id, class_name in enumerate(class_names):
-            results.append(f"{class_name:<10} {average_precisions[class_id]:<10.3f} {detection_counts[class_id]:<10}\n")
+        results.append(f"{'Class':<15} {'AvgP':<10} {'NrDet':<10}\n")
+        for class_id in detected_classes:
+            class_name = class_names[class_id]
+            results.append(f"{class_name:<15} {average_precisions[class_id]:<10.3f} {detection_counts[class_id]:<10}\n")
             if detection_counts[class_id] > max_detections[class_id]:
                 max_detections[class_id] = detection_counts[class_id]
                 max_interval[class_id] = (lower_thr, upper_thr)
@@ -349,21 +495,20 @@ def average_conf(dets_list, coord_list, path):
 
     # Prepare table data for intervals with the most predictions for each class
     table_data = []
-    for class_id, class_name in enumerate(class_names):
+    for class_id in detected_classes:
         interval = max_interval[class_id]
         if interval:
-            table_data.append([class_name, f"({interval[0]}, {interval[1]})", max_detections[class_id],
-                               f"{max_avg_precisions[class_id]:.3f}"])
+            table_data.append([class_names[class_id], f"({interval[0]}, {interval[1]})", max_detections[class_id], f"{max_avg_precisions[class_id]:.3f}"])
         else:
-            table_data.append([class_name, "None", 0, "0.000"])
+            table_data.append([class_names[class_id], "None", 0, "0.000"])
 
     # Print the results to terminal
     print(f"Total number of detections: {total_detections} with a confidence threshold: {inferior_limit}.")
     print(f"Total number of detections for each class and average precision per class using a conf_thr={conf_thr}")
     print(f"{'Class':<10} {'AvgP':<10} {'NrDet':<10}")
-    for class_id, class_name in enumerate(class_names):
-        print(
-            f"{class_name:<10} {overall_average_precisions[class_id]:<10.3f} {overall_detection_counts[class_id]:<10}")
+    for class_id in detected_classes:
+        if overall_detection_counts[class_id] > 0:
+            print(f"{class_names[class_id]:<10} {overall_average_precisions[class_id]:<10.3f} {overall_detection_counts[class_id]:<10}")
     print("".join(results))
     print("\nIntervals with the most predictions for each class:")
     print(tabulate(table_data, headers=["Class", "Interval", "NrDet", "AvgP"], tablefmt="grid"))
@@ -375,17 +520,21 @@ def average_conf(dets_list, coord_list, path):
     # Write the results to a text file
     with open(file_path, 'w') as file:
         file.write(f"Total number of detections: {total_detections} with a confidence threshold: {inferior_limit}.\n")
-        file.write(f"Total number of detections for each class and average precision per class using a conf_thr={conf_thr}\n")
-        file.write(f"{'Class':<10} {'AvgP':<10} {'NrDet':<10}\n")
-        for class_id, class_name in enumerate(class_names):
-            file.write(
-                f"{class_name:<10} {overall_average_precisions[class_id]:<10.3f} {overall_detection_counts[class_id]:<10}\n")
+        file.write(
+            f"Total number of detections for each class and average precision per class using a conf_thr={conf_thr}\n")
+        file.write(f"{'Class':<15} {'AvgP':<10} {'NrDet':<10}\n")
+        for class_id in detected_classes:
+            if overall_detection_counts[class_id] > 0:
+                file.write(
+                    f"{class_names[class_id]:<15} {overall_average_precisions[class_id]:<10.3f} {overall_detection_counts[class_id]:<10}\n")
         file.write("".join(results))
         file.write("\n\nIntervals with the most predictions for each class:\n")
         file.write(tabulate(table_data, headers=["Class", "Interval", "NrDet", "AvgP"], tablefmt="grid"))
 
     print(f"Results written to {file_path}")
     detector.process_detections(new_data, file_path)
+
+
 
 def yolov8_statisctics(data_list):
     # Initialize lists to store the final results

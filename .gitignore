@@ -1,0 +1,39 @@
+# AllYolo working folders: created and filled by the app, large and specific to this computer
+runs/
+weights/
+repos/
+envs/
+libs/
+pythons/
+datasets/
+.allyolo/
+tools/uv/
+
+# Local configuration (paths of this computer). Start from allyolo.example.yaml.
+allyolo.yaml
+
+# Model files
+*.pt
+*.pth
+*.onnx
+*.engine
+*.trt
+*.weights
+
+# Videos (test outputs; the luggage clips live in the paper repository)
+*.mp4
+*.avi
+
+# Python, Node, editors
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+web/node_modules/
+.idea/
+.vscode/
+
+# Old scratch files
+test.py
+testttt.sh
+testtttt.py

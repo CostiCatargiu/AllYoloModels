@@ -216,8 +216,14 @@ def show_video_from_frames(frames: List[np.ndarray], fps: float, window_name: st
     :param window_name:  Name of the window to display the video
     """
     for frame in frames:
+        t1 = time.time()
         frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
         show_detailsNAS(frame)
+        # t2 = time.time()
+        # inference_time = t2 - t1
+        # fps_calculator.update(1.0 / (t2 - t1))
+        # avg_fps = fps_calculator.accumulate()
+
 
 def includes_video_extension(file_path: str) -> bool:
     """Check if a file includes a video extension.

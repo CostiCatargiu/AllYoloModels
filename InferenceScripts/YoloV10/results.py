@@ -16,19 +16,14 @@ from ultralytics.data.augment import LetterBox
 from ultralytics.utils import LOGGER, SimpleClass, ops
 from ultralytics.utils.plotting import Annotator, colors, save_one_box
 from ultralytics.utils.torch_utils import smart_inference_mode
-sys.path.append('../../InferenceScripts/')
-from UtilFunctions import average_conf, yolov8_statisctics, average_precision_classes_yolov8, get_class_names
 
-color_label = {
-    "green": (0, 255, 0),
-    "blue": (255, 0, 0),
-    "white": (255, 255, 255),
-    "black": (0, 0, 0),
-    "cyan": (255, 255, 0),
-    "magenta": (255, 0, 255),
-    "gray": (128, 128, 128),
-    "roboflow": (255, 117, 26)  # Example specific color (in BGR, not RGB)
-}
+
+sys.path.append('../../InferenceScripts/')
+from UtilFunctions import average_conf, generate_color_mapping, compute_brightness, best_text_color, get_class_names
+
+class_names = get_class_names()
+class_names = [item.lower() for item in class_names]
+txtcolor = generate_color_mapping(len(class_names))
 
 namess = get_class_names()
 
@@ -292,10 +287,15 @@ class Results(SimpleClass):
             for d in reversed(pred_boxes):
                 c, conf, id = int(d.cls), float(d.conf) if conf else None, None if d.id is None else int(d.id.item())
                 # name = ("" if id is None else f"id:{id} ") + names[c]
-                name = names[c]
+                name = names[c].lower()
                 label = (f"{name} {conf:.2f}" if conf else name) if labels else None
+                abel = label.lower()
+                name_parts = label.rsplit(' ', 1)
+                c = class_names.index(name_parts[0])
+                color = txtcolor[c]
+                txt_color = best_text_color(color)
                 box = d.xyxyxyxy.reshape(-1, 4, 2).squeeze() if is_obb else d.xyxy.squeeze()
-                annotator.box_label(box, label, color=colors(c, True), txt_color=color_label[labelColor], rotated=is_obb)
+                annotator.box_label(box, label, color=color, txt_color=txt_color, rotated=is_obb)
                 label_list.append(label)
             labels_list.append(label_list)
         # Plot Classify results

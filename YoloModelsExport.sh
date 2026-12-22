@@ -5,9 +5,40 @@ source UtilFunctions.sh
 #delete_cache
 
 datasetPath=$(yq e '.datasetPath' parameters.yaml)
+conf_thr=0.4
+device=0
+thr_metric=0.6
+fontSize=1.0
+fontThickness=4
+ypos=40
 labelTextColor="white"
-labelTextSize=2
-exportType=engine
+labelTextSize=1
+video_index=1
+initialypos=20
+nrCompareFrames=4
+boxSimilarity=5
+saveConfusedPred=true
+weightsType=pytorch
+display_info=1
+
+export PARAMETER="$select_model"
+export VIDEO_PATH="$source_video"
+export CONF_THR="$conf_thr"
+export METRIC_THR="$thr_metric"
+export LABEL_SIZE="$labelTextSize"
+export LABEL_COLOR="$labelTextColor"
+export INITIALYPOS="$initialypos"
+export NR_COMPARE_FRAMES="$nrCompareFrames"
+export BOX_SIMILARITY="$boxSimilarity"
+
+export FONT_SCALE="$fontSize"
+export FONT_THICKNESS="$fontThickness"
+export POS_SCALE="$ypos"
+export DISPLAY_INFO="$display_info"
+
+
+
+datasetPath=$(yq e '.datasetPath' parameters.yaml)
 
 # Check if the required parameter is provided
 if [ "$#" -eq 0 ]; then
@@ -63,6 +94,8 @@ if [[ "$select_model" == *"yolov5"* ]]; then
 
     if [[ "$weights" == *"exp"* ]]; then
         weight=${current_location}/ExperimentalResults/YoloV5/train/${weights}/weights/best.pt
+   elif [ -z "$weights" ]; then
+      weight=$experimetsPath/YoloV5/weights/$select_model.pt
     fi
 
     cd "$current_location/YoloModels/YoloV5/"
@@ -80,6 +113,50 @@ if [[ "$select_model" == *"yolov5"* ]]; then
           --device 0
     fi
 
+elif [[ "$select_model" == *"yolov6"* ]]; then
+
+    if [[ "$weights" == *"exp"* ]]; then
+        weight=${current_location}/ExperimentalResults/YoloV6/train/${weights}/weights/best.pt
+   elif [ -z "$weights" ]; then
+      weight=$experimetsPath/YoloV6/weights/$select_model.pt
+    fi
+
+  if [[ "$exportType" == *"engine"* ]]; then
+      echo "weights $weight"
+      base_weight_path="${weight%.*}"
+      echo "path is $base_weight_path"
+      new_weight_path=${base_weight_path}.onnx
+      trt_weight_path=${base_weight_path}.trt
+      cd "$current_location/YoloModels/YoloV6/TensorRT-For-YOLO-Series"
+      python3 export.py -o $new_weight_path -e $trt_weight_path --end2end
+
+  elif [[ "$exportType" == *"onnx"* ]]; then
+    cd "$current_location/YoloModels/YoloV6/deploy/ONNX"
+#      python3 export_onnx.py --weights $weight --end2end --topk-all 1000 --iou-thres 0.65 --conf-thres 0.35 --img-size 640 --simplify
+      python3 export_onnx.py --weights $weight --img  640 --batch 1 --trt-version 8 --end2end
+  fi
+
+elif [[ "$select_model" == *"yolov7"* ]]; then
+
+    if [[ "$weights" == *"exp"* ]]; then
+        weight=${current_location}/ExperimentalResults/YoloV7/train/${weights}/weights/best.pt
+   elif [ -z "$weights" ]; then
+      weight=$experimetsPath/YoloV7/weights/$select_model.pt
+    fi
+
+  cd "$current_location/YoloModels/YoloV7/"
+  if [[ "$exportType" == *"engine"* ]]; then
+      python3 export.py --weights $weight --grid --end2end --simplify --topk-all 100 --iou-thres 0.65 --conf-thres 0.35 --img-size 640 640
+      base_weight_path=${weight%.pt}
+      new_weight_path=${base_weight_path}.onnx
+      trt_weight_path=${base_weight_path}.trt
+      cd "$current_location/YoloModels/YoloV7/tensorrt-python/"
+        python3 export.py -o $new_weight_path -e $trt_weight_path -p fp16
+
+  elif [[ "$exportType" == *"onnx"* ]]; then
+      python3 export.py --weights $weight --grid --end2end --simplify --topk-all 100 --iou-thres 0.65 --conf-thres 0.35 --img-size 640 640
+  fi
+
 elif [[ "$select_model" == *"yolov8"* ]]; then
 
     if [[ "$weights" == *"exp"* ]]; then
@@ -88,7 +165,7 @@ elif [[ "$select_model" == *"yolov8"* ]]; then
       weight=$experimetsPath/YoloV8/weights/$select_model.pt
     fi
 
-    cd "$current_location/YoloModels/YoloV5/"
+    cd "$current_location/YoloModels/YoloV7/"
     if [[ "$exportType" == *"engine"* ]]; then
       yolo export model=$weight \
             format=engine half=True \
@@ -169,7 +246,20 @@ elif [[ "$select_model" == *"yolov10"* ]]; then
             format=onnx opset=13 simplify
     fi
 
-else
+
+elif [[ "$select_model" == *"yolo_nas"* ]]; then
+  if [[ "$weights" == *"exp"* ]]; then
+        weight=${current_location}/ExperimentalResults/YoloV10/train/${weights}/weights/best.pt
+  elif [ -z "$weights" ]; then
+      weight=$experimetsPath/YoloV10/weights/$select_model.pt
+  fi
+
+  cd "$current_location/InferenceScripts/YoloNAS/"
+  python3 ExportModel.py
+#      python3 /home/constantin/Doctorat/YoloModels/Yolo-TensorRT/YOLO-NAS/pytorch2onnx.py --weights yolo_nas_s.pt --output yolo_nas_s2.onnx
+#      python3  /home/constantin/Doctorat/YoloModels/Yolo-TensorRT/YOLO-NAS/add_nms_plugins.py\
+#              --model /home/constantin/Doctorat/YoloModels/YoloLib2/InferenceScripts/YoloNAS/yolo_nas_s2.onnx
+  else
     echo "Invalid model. Please provide either 'yolov5', 'yolov6', 'yolov7', 'yolov8', 'yolov9' or 'yolonas'."
 fi
 

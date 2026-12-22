@@ -21,22 +21,13 @@ import torch, time,sys
 
 sys.path.append('../../InferenceScripts')
 # from UtilFunctions import CalcFPS, average_conf, avg_time, show_details
-from UtilFunctions import CalcFPS, average_conf, avg_time, show_details
+from UtilFunctions import CalcFPS, average_conf, avg_time, show_details, generate_color_mapping, compute_brightness, best_text_color, get_class_names
 
-
-color_label = {
-    "green": (0, 255, 0),
-    "blue": (255, 0, 0),
-    "white": (255, 255, 255),
-    "black": (0, 0, 0),
-    "cyan": (255, 255, 0),
-    "magenta": (255, 0, 255),
-    "gray": (128, 128, 128),
-    "roboflow": (255, 117, 26)  # Example specific color (in BGR, not RGB)
-}
+class_names = get_class_names()
+class_names = [item.lower() for item in class_names]
+txtcolor = generate_color_mapping(len(class_names))
 
 labelSize = int(os.environ.get('LABEL_SIZE'))
-labelColor = os.environ.get('LABEL_COLOR')
 
 class Inferer:
     def __init__(self, source, webcam, webcam_addr, weights, device, yaml, img_size, half):
@@ -53,7 +44,6 @@ class Inferer:
         self.class_names = load_yaml(yaml)['names']
         self.img_size = self.check_img_size(self.img_size, s=self.stride)  # check image size
         self.half = half
-
         # Switch model to deploy status
         self.model_switch(self.model.model, self.img_size)
 
@@ -148,8 +138,7 @@ class Inferer:
                             self.class_names[class_num] if hide_conf else f'{self.class_names[class_num]} {conf:.2f}')
                         for i in range(0, len(classesFilter)):
                             if classesFilter[i] != self.class_names[class_num]:
-                                self.plot_box_and_label(img_ori, labelSize, xyxy, label, txt_color=color_label[labelColor],
-                                                color=self.generate_colors(class_num, True))
+                                self.plot_box_and_label(img_ori, labelSize, xyxy, label)
                                 line1 = (int(cls.item()), *xyxy)
                                 box_coord.append(line1)
 
@@ -297,6 +286,13 @@ class Inferer:
     @staticmethod
     def plot_box_and_label(image, lw, box, label='', color=(128, 128, 128), txt_color=(255, 255, 255),
                            font=cv2.FONT_HERSHEY_COMPLEX):
+
+        label = label.lower()
+        name_parts = label.rsplit(' ', 1)
+        c = class_names.index(name_parts[0])
+        color = txtcolor[c]
+        txt_color = best_text_color(color)
+
         # Add one xyxy box to image with label
         p1, p2 = (int(box[0]), int(box[1])), (int(box[2]), int(box[3]))
         cv2.rectangle(image, p1, p2, color, thickness=lw, lineType=cv2.LINE_AA)

@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 import torch, time
 sys.path.append('../../InferenceScripts')
-from UtilFunctions import CalcFPS, average_conf, avg_time, show_details
+from UtilFunctions import CalcFPS, average_conf, avg_time, show_details, generate_color_mapping, compute_brightness, best_text_color
 
 FILE = Path(__file__).resolve()
 ROOT = FILE.parents[0]  # YOLOv5 root directory
@@ -90,7 +90,7 @@ def run(
     visualize=False,  # visualize features
     update=False,  # update all models
     project=ROOT / "runs/detect",  # save results to project/name
-    name="exp",  # save results to project/name
+    name="exp_trafficp",  # save results to project/name
     exist_ok=False,  # existing project/name ok, do not increment
     line_thickness=3,  # bounding box thickness (pixels)
     hide_labels=False,  # hide labels
@@ -136,6 +136,7 @@ def run(
     classesFilter = os.environ.get('FILTER_LIST', '').split(',')
     conf_list = []
     coord_list = []
+    color_label = generate_color_mapping(len(names))
     model.warmup(imgsz=(1 if pt or model.triton else bs, 3, *imgsz))  # warmup
     seen, windows, dt = 0, [], (Profile(device=device), Profile(device=device), Profile(device=device))
     for path, im, im0s, vid_cap, s in dataset:
@@ -237,7 +238,7 @@ def run(
                         label = None if hide_labels else (names[c] if hide_conf else f"{names[c]} {conf:.2f}")
                         for i in range(0, len(classesFilter)):
                             if classesFilter[i] != names[c]:
-                                annotator.box_label(xyxy, label, color=colors(c, True))
+                                annotator.box_label(xyxy, label)
                                 # line1 = (int(cls.item()), *xyxy, float(confidence_str))
                                 line1 = (int(cls.item()), *xyxy)
                                 box_coord.append(line1)
@@ -323,7 +324,7 @@ def parse_opt():
     parser.add_argument("--visualize", action="store_true", help="visualize features")
     parser.add_argument("--update", action="store_true", help="update all models")
     parser.add_argument("--project", default=ROOT / "runs/detect", help="save results to project/name")
-    parser.add_argument("--name", default="exp", help="save results to project/name")
+    parser.add_argument("--name", default="exp_trafficp", help="save results to project/name")
     parser.add_argument("--exist-ok", action="store_true", help="existing project/name ok, do not increment")
     parser.add_argument("--line-thickness", default=3, type=int, help="bounding box thickness (pixels)")
     parser.add_argument("--hide-labels", default=False, action="store_true", help="hide labels")

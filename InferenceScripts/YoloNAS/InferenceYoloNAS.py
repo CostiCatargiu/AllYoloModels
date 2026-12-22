@@ -2,52 +2,64 @@ from super_gradients.training import models
 import torch
 import sys, os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from UtilFunctions import CalcFPS, average_conf, avg_time, show_details
+import argparse, yaml, re
 
 
-dataset_params = {
-   'data_dir':'/home/constantin/Doctorat/FireDataset/RoboflowDS/YOLOV8/',
-   'train_images_dir':'train/images',
-   'train_labels_dir':'train/labels',
-   'val_images_dir':'valid/images',
-   'val_labels_dir':'valid/labels',
-   'test_images_dir':'test/images',
-   'test_labels_dir':'test/labels',
-   'classes': ['fire', 'other', 'smoke']
-}
+script_dir = os.path.abspath(os.path.dirname(__file__))
+parent_dir = os.path.abspath(os.path.join(script_dir, "../.."))
+conf_thr = float(os.environ.get('CONF_THR'))
 
-parentpath= '//home/constantin/Doctorat/FireDataset/VideoTestFire/FireDay/'
-input_video_path = parentpath+"VideoNightMixt.mp4"
-output_video_path = parentpath+"VideoNightMixtNAS.mp4"
+print(script_dir)
+def get_incremented_path_and_create_dir(base_output_dir, input_video_path):
+    input_file_name = os.path.basename(input_video_path)
 
-device = 0 if torch.cuda.is_available() else "cpu"
-best_weights_path = "/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/train/RUN_20240214_083607_689848/average_model.pth"
-best_model = models.get('yolo_nas_s',
-                        num_classes=len(dataset_params['classes']),
-                        checkpoint_path=best_weights_path).to(device)
+    existing_dirs = [d for d in os.listdir(base_output_dir) if
+                     re.match(r'^exp_trafficp\d*$', d) and os.path.isdir(os.path.join(base_output_dir, d))]
 
-with open("/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/infer/results.txt", 'w') as f:
-    f.write("")
+    if existing_dirs:
+        existing_nums = [int(d[3:] or 0) for d in existing_dirs]
+        next_num = max(existing_nums) + 1
+    else:
+        next_num = 1
 
-predictions = best_model.predict(input_video_path)
-predictions.save(output_video_path)
+    new_exp_dir = f"exp{next_num}"
+    new_exp_dir_path = os.path.join(base_output_dir, new_exp_dir)
+    os.makedirs(new_exp_dir_path, exist_ok=True)
+    new_path = os.path.join(new_exp_dir_path, input_file_name)
+    return new_path
 
-with open("/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/infer/results.txt", 'r') as f:
-    data = f.read()
+def infer():
+    model, datasetpath, source, weights = opt.model, opt.datasetpath, opt.source, opt.weights
 
-entries = data.split(',')
+    with open(datasetpath, 'r') as file:
+        data = yaml.safe_load(file)
+        names = data['names']
 
-# Step 3: Process each entry to create the list of lists
-list_of_lists = []
-for entry in entries:
-    if entry.strip():  # Check if the entry is not empty
-        # Split the entry by spaces and group into sublists
-        elements = entry.strip().split()
-        sublist = []
-        for i in range(0, len(elements), 2):
-            sublist.append(f"{elements[i]} {elements[i + 1]}")
-        list_of_lists.append(sublist)
+    base_output_dir = parent_dir + '/ExperimentalResults/YoloNAS/infer'
+    output_video_path = get_incremented_path_and_create_dir(base_output_dir, source)
+    new_path = os.path.dirname(output_video_path)
 
-coord_list = []
-path = '/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/infer/'
-average_conf(list_of_lists, coord_list, path)
+    device = 0 if torch.cuda.is_available() else "cpu"
+    weights_path = "{}".format(weights[0])
+    best_weights_path = weights_path
+    print(best_weights_path)
+    if "ExperimentalResults" in best_weights_path:
+        model = models.get(model,
+                                num_classes=len(names),
+                                checkpoint_path=best_weights_path).to(device)
+    else:
+        model = models.get(model, pretrained_weights="coco").to(device)
+
+    model.predict(source, conf=conf_thr).save(output_video_path)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--weights', nargs='+', type=str, default='yolov8s.pt', help='model.pt path(s)')
+    parser.add_argument('--datasetpath', type=str, default='inference/images', help='source')  # file/folder, 0 for webcam
+    parser.add_argument('--source', type=str, default='inference/images', help='source')  # file/folder, 0 for webcam
+    parser.add_argument('--model', type=str, default='inference/images', help='source')  # file/folder, 0 for webcam
+    opt = parser.parse_args()
+
+    infer()
+

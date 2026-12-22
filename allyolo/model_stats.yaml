@@ -1,0 +1,200 @@
+# Published accuracy and size of each model, shown in the model menu. Not measured by AllYolo.
+# map / mask / pose: COCO val2017 mAP50-95 (box / mask / keypoints); top1 / top5: ImageNet-1k accuracy (%);
+# params: millions; gflops: at `size` px; mb: weights file.
+# Sources: Ultralytics docs (YOLO-NAS, YOLOv8, YOLOv10, YOLO11, YOLO12, YOLO26, RT-DETR), the original repositories' READMEs
+# (YOLOv5 v7.0, YOLOv6 3.0, YOLOv7 [COCO test-dev], YOLOv9), torchvision's weights metadata (R-CNN family, SSD,
+# RetinaNet, FCOS, classifiers), the YOLOv10 and RT-DETR papers (YOLOv10-B, RT-DETR params / FLOPs), the DETR,
+# Deformable DETR, Conditional DETR (50 epochs), YOLOS and RT-DETRv2 papers and the D-FINE README (Hugging Face models).
+yolov8n: {map: 37.3, params: 3.2, gflops: 8.7, size: 640}
+yolov8s: {map: 44.9, params: 11.2, gflops: 28.6, size: 640}
+yolov8m: {map: 50.2, params: 25.9, gflops: 78.9, size: 640}
+yolov8l: {map: 52.9, params: 43.7, gflops: 165.1, size: 640}
+yolov8x: {map: 53.9, params: 68.2, gflops: 257.8, size: 640}
+yolov8n-seg: {map: 36.7, mask: 30.5, params: 3.4, gflops: 12.0, size: 640}
+yolov8s-seg: {map: 44.6, mask: 36.8, params: 11.8, gflops: 40.1, size: 640}
+yolov8m-seg: {map: 49.9, mask: 40.8, params: 27.3, gflops: 104.5, size: 640}
+yolov8l-seg: {map: 52.3, mask: 42.6, params: 46.0, gflops: 210.4, size: 640}
+yolov8x-seg: {map: 53.4, mask: 43.4, params: 71.8, gflops: 328.4, size: 640}
+yolov8n-pose: {pose: 50.4, params: 3.3, gflops: 9.2, size: 640}
+yolov8s-pose: {pose: 60.0, params: 11.6, gflops: 30.2, size: 640}
+yolov8m-pose: {pose: 65.0, params: 26.4, gflops: 81.0, size: 640}
+yolov8l-pose: {pose: 67.6, params: 44.5, gflops: 168.5, size: 640}
+yolov8x-pose: {pose: 69.2, params: 69.5, gflops: 263.2, size: 640}
+yolov8n-cls: {top1: 69.0, top5: 88.3, params: 2.7, gflops: 0.4, size: 224}
+yolov8s-cls: {top1: 73.8, top5: 91.7, params: 6.4, gflops: 1.5, size: 224}
+yolov8m-cls: {top1: 76.8, top5: 93.5, params: 17.0, gflops: 5.1, size: 224}
+yolov8l-cls: {top1: 76.8, top5: 93.5, params: 37.5, gflops: 12.1, size: 224}
+yolov8x-cls: {top1: 79.0, top5: 94.6, params: 57.4, gflops: 18.8, size: 224}
+yolo11n: {map: 39.5, params: 2.6, gflops: 6.5, size: 640}
+yolo11s: {map: 47.0, params: 9.4, gflops: 21.6, size: 640}
+yolo11m: {map: 51.5, params: 20.1, gflops: 68.1, size: 640}
+yolo11l: {map: 53.4, params: 25.3, gflops: 87.2, size: 640}
+yolo11x: {map: 54.7, params: 56.9, gflops: 195.3, size: 640}
+yolo11n-seg: {map: 38.9, mask: 32.0, params: 2.9, gflops: 9.8, size: 640}
+yolo11s-seg: {map: 46.6, mask: 37.8, params: 10.1, gflops: 33.1, size: 640}
+yolo11m-seg: {map: 51.5, mask: 41.5, params: 22.4, gflops: 113.3, size: 640}
+yolo11l-seg: {map: 53.4, mask: 42.9, params: 27.6, gflops: 132.4, size: 640}
+yolo11x-seg: {map: 54.7, mask: 43.8, params: 62.1, gflops: 296.7, size: 640}
+yolo11n-pose: {pose: 50.0, params: 2.9, gflops: 7.5, size: 640}
+yolo11s-pose: {pose: 58.9, params: 9.9, gflops: 23.2, size: 640}
+yolo11m-pose: {pose: 64.9, params: 20.9, gflops: 71.5, size: 640}
+yolo11l-pose: {pose: 66.1, params: 26.1, gflops: 90.6, size: 640}
+yolo11x-pose: {pose: 69.5, params: 58.8, gflops: 203.1, size: 640}
+yolo11n-cls: {top1: 70.0, top5: 89.4, params: 2.8, gflops: 0.4, size: 224}
+yolo11s-cls: {top1: 75.4, top5: 92.7, params: 6.7, gflops: 1.5, size: 224}
+yolo11m-cls: {top1: 77.3, top5: 93.9, params: 11.6, gflops: 4.8, size: 224}
+yolo11l-cls: {top1: 78.3, top5: 94.3, params: 14.1, gflops: 6.0, size: 224}
+yolo11x-cls: {top1: 79.5, top5: 94.9, params: 29.6, gflops: 13.5, size: 224}
+yolo12n: {map: 40.6, params: 2.6, gflops: 7.5, size: 640}
+yolo12s: {map: 48.0, params: 9.3, gflops: 23.3, size: 640}
+yolo12m: {map: 52.5, params: 20.2, gflops: 70.7, size: 640}
+yolo12l: {map: 53.7, params: 26.4, gflops: 95.4, size: 640}
+yolo12x: {map: 55.2, params: 59.1, gflops: 208.9, size: 640}
+yolo26n: {map: 40.9, params: 2.4, gflops: 5.5, size: 640}
+yolo26s: {map: 48.6, params: 9.5, gflops: 20.9, size: 640}
+yolo26m: {map: 53.1, params: 20.4, gflops: 68.4, size: 640}
+yolo26l: {map: 55.0, params: 24.8, gflops: 86.8, size: 640}
+yolo26x: {map: 57.5, params: 55.7, gflops: 194.4, size: 640}
+yolo26n-seg: {map: 39.6, mask: 33.9, params: 2.7, gflops: 9.3, size: 640}
+yolo26s-seg: {map: 47.3, mask: 40.0, params: 10.4, gflops: 34.5, size: 640}
+yolo26m-seg: {map: 52.5, mask: 44.1, params: 23.6, gflops: 121.7, size: 640}
+yolo26l-seg: {map: 54.4, mask: 45.5, params: 28.0, gflops: 140.1, size: 640}
+yolo26x-seg: {map: 56.5, mask: 47.0, params: 62.8, gflops: 314.0, size: 640}
+yolo26n-pose: {pose: 57.2, params: 2.9, gflops: 7.6, size: 640}
+yolo26s-pose: {pose: 63.0, params: 10.4, gflops: 24.1, size: 640}
+yolo26m-pose: {pose: 68.8, params: 21.5, gflops: 73.3, size: 640}
+yolo26l-pose: {pose: 70.4, params: 25.9, gflops: 91.7, size: 640}
+yolo26x-pose: {pose: 71.6, params: 57.6, gflops: 202.3, size: 640}
+yolo26n-cls: {top1: 71.4, top5: 90.1, params: 2.8, gflops: 0.4, size: 224}
+yolo26s-cls: {top1: 76.0, top5: 92.9, params: 6.7, gflops: 1.5, size: 224}
+yolo26m-cls: {top1: 78.1, top5: 94.2, params: 11.6, gflops: 4.8, size: 224}
+yolo26l-cls: {top1: 79.0, top5: 94.6, params: 14.1, gflops: 6.0, size: 224}
+yolo26x-cls: {top1: 79.9, top5: 95.0, params: 29.6, gflops: 13.5, size: 224}
+yolov10n: {map: 38.5, params: 2.3, gflops: 6.7, size: 640}
+yolov10s: {map: 46.3, params: 7.2, gflops: 21.6, size: 640}
+yolov10m: {map: 51.1, params: 15.4, gflops: 59.1, size: 640}
+yolov10b: {map: 52.5, params: 19.1, gflops: 92.0, size: 640}
+yolov10l: {map: 53.2, params: 24.4, gflops: 120.3, size: 640}
+yolov10x: {map: 54.4, params: 29.5, gflops: 160.4, size: 640}
+rtdetr-l: {map: 53.0, params: 32.0, gflops: 110.0, size: 640}
+rtdetr-x: {map: 54.8, params: 67.0, gflops: 234.0, size: 640}
+detr-r50: {map: 42.0, params: 41.0, gflops: 86.0, size: 800}
+detr-r101: {map: 43.5, params: 60.0, gflops: 152.0, size: 800}
+deformable-detr-r50: {map: 43.8, params: 40.0, gflops: 173.0, size: 800}
+conditional-detr-r50: {map: 40.9, params: 44.0, gflops: 90.0, size: 800}
+yolos-tiny: {map: 28.7, params: 6.5, size: 512}
+yolos-small: {map: 36.1, params: 30.7, size: 800}
+yolos-base: {map: 42.0, params: 127.0, size: 800}
+rtdetrv2-r18: {map: 48.1, params: 20.0, gflops: 60.0, size: 640}
+rtdetrv2-r34: {map: 49.9, params: 31.0, gflops: 92.0, size: 640}
+rtdetrv2-r50: {map: 53.4, params: 42.0, gflops: 136.0, size: 640}
+rtdetrv2-r101: {map: 54.3, params: 76.0, gflops: 259.0, size: 640}
+dfine-n: {map: 42.8, params: 4.0, gflops: 7.0, size: 640}
+dfine-s: {map: 48.5, params: 10.0, gflops: 25.0, size: 640}
+dfine-m: {map: 52.3, params: 19.0, gflops: 57.0, size: 640}
+dfine-l: {map: 54.0, params: 31.0, gflops: 91.0, size: 640}
+dfine-x: {map: 55.8, params: 62.0, gflops: 202.0, size: 640}
+yolov5n: {map: 28.0, params: 1.9, gflops: 4.5, size: 640}
+yolov5s: {map: 37.4, params: 7.2, gflops: 16.5, size: 640}
+yolov5m: {map: 45.4, params: 21.2, gflops: 49.0, size: 640}
+yolov5l: {map: 49.0, params: 46.5, gflops: 109.1, size: 640}
+yolov5x: {map: 50.7, params: 86.7, gflops: 205.7, size: 640}
+yolov5n-seg: {map: 27.6, mask: 23.4, params: 2.0, gflops: 7.1, size: 640}
+yolov5s-seg: {map: 37.6, mask: 31.7, params: 7.6, gflops: 26.4, size: 640}
+yolov5m-seg: {map: 45.0, mask: 37.1, params: 22.0, gflops: 70.8, size: 640}
+yolov5l-seg: {map: 49.0, mask: 39.9, params: 47.9, gflops: 147.7, size: 640}
+yolov5x-seg: {map: 50.7, mask: 41.4, params: 88.8, gflops: 265.7, size: 640}
+yolov7: {map: 51.4, size: 640}
+yolov7x: {map: 53.1, size: 640}
+yolov7-w6: {map: 54.9, size: 1280}
+yolov7-e6: {map: 56.0, size: 1280}
+yolov7-d6: {map: 56.6, size: 1280}
+yolov7-e6e: {map: 56.8, size: 1280}
+yolov7-seg: {map: 51.4, mask: 41.5, size: 640}
+yolov9-t: {map: 38.3, params: 2.0, gflops: 7.7, size: 640}
+yolov9-s: {map: 46.8, params: 7.1, gflops: 26.4, size: 640}
+yolov9-m: {map: 51.4, params: 20.0, gflops: 76.3, size: 640}
+yolov9-c: {map: 53.0, params: 25.3, gflops: 102.1, size: 640}
+yolov9-e: {map: 55.6, params: 57.3, gflops: 189.0, size: 640}
+gelan-c: {map: 52.3, params: 25.3, gflops: 102.1, size: 640}
+gelan-c-seg: {map: 52.3, mask: 42.4, params: 27.4, gflops: 144.6, size: 640}
+yolov9-c-seg: {map: 53.3, mask: 43.5, params: 27.4, gflops: 145.5, size: 640}
+yolov6n: {map: 37.5, params: 4.7, gflops: 11.4, size: 640}
+yolov6s: {map: 45.0, params: 18.5, gflops: 45.3, size: 640}
+yolov6m: {map: 50.0, params: 34.9, gflops: 85.8, size: 640}
+yolov6l: {map: 52.8, params: 59.6, gflops: 150.7, size: 640}
+yolov6n6: {map: 44.9, params: 10.4, gflops: 49.8, size: 1280}
+yolov6s6: {map: 50.3, params: 41.4, gflops: 198.0, size: 1280}
+yolov6m6: {map: 55.2, params: 79.6, gflops: 379.5, size: 1280}
+yolov6l6: {map: 57.2, params: 140.4, gflops: 673.4, size: 1280}
+faster-rcnn-r50: {params: 41.8, gflops: 134.4, mb: 160, map: 37.0, size: 800}
+faster-rcnn-r50-v2: {params: 43.7, gflops: 280.4, mb: 167, map: 46.7, size: 800}
+faster-rcnn-mnv3: {params: 19.4, gflops: 4.5, mb: 74, map: 32.8, size: 800}
+faster-rcnn-mnv3-320: {params: 19.4, gflops: 0.7, mb: 74, map: 22.8, size: 320}
+ssd300-vgg16: {params: 35.6, gflops: 34.9, mb: 136, map: 25.1, size: 300}
+ssdlite320-mnv3: {params: 3.4, gflops: 0.6, mb: 13, map: 21.3, size: 320}
+mask-rcnn-r50: {params: 44.4, gflops: 134.4, mb: 170, map: 37.9, mask: 34.6, size: 800}
+mask-rcnn-r50-v2: {params: 46.4, gflops: 333.6, mb: 177, map: 47.4, mask: 41.8, size: 800}
+keypoint-rcnn-r50: {params: 59.1, gflops: 137.4, mb: 226, map: 54.6, pose: 65.0, size: 800}
+retinanet-r50: {params: 34.0, gflops: 151.5, mb: 130, map: 36.4, size: 800}
+retinanet-r50-v2: {params: 38.2, gflops: 152.2, mb: 146, map: 41.5, size: 800}
+fcos-r50: {params: 32.3, gflops: 128.2, mb: 124, map: 39.2, size: 800}
+alexnet: {params: 61.1, gflops: 0.7, mb: 233, top1: 56.5, top5: 79.1, size: 224}
+vgg11: {params: 132.9, gflops: 7.6, mb: 507, top1: 69.0, top5: 88.6, size: 224}
+vgg13: {params: 133.0, gflops: 11.3, mb: 508, top1: 69.9, top5: 89.2, size: 224}
+vgg16: {params: 138.4, gflops: 15.5, mb: 528, top1: 71.6, top5: 90.4, size: 224}
+vgg19: {params: 143.7, gflops: 19.6, mb: 548, top1: 72.4, top5: 90.9, size: 224}
+vgg11-bn: {params: 132.9, gflops: 7.6, mb: 507, top1: 70.4, top5: 89.8, size: 224}
+vgg13-bn: {params: 133.1, gflops: 11.3, mb: 508, top1: 71.6, top5: 90.4, size: 224}
+vgg16-bn: {params: 138.4, gflops: 15.5, mb: 528, top1: 73.4, top5: 91.5, size: 224}
+vgg19-bn: {params: 143.7, gflops: 19.6, mb: 548, top1: 74.2, top5: 91.8, size: 224}
+googlenet: {params: 6.6, gflops: 1.5, mb: 50, top1: 69.8, top5: 89.5, size: 224}
+inception-v3: {params: 27.2, gflops: 5.7, mb: 104, top1: 77.3, top5: 93.5, size: 299}
+resnet18: {params: 11.7, gflops: 1.8, mb: 45, top1: 69.8, top5: 89.1, size: 224}
+resnet34: {params: 21.8, gflops: 3.7, mb: 83, top1: 73.3, top5: 91.4, size: 224}
+resnet50: {params: 25.6, gflops: 4.1, mb: 98, top1: 80.9, top5: 95.4, size: 224}
+resnet101: {params: 44.5, gflops: 7.8, mb: 171, top1: 81.9, top5: 95.8, size: 224}
+resnet152: {params: 60.2, gflops: 11.5, mb: 230, top1: 82.3, top5: 96.0, size: 224}
+densenet121: {params: 8.0, gflops: 2.8, mb: 31, top1: 74.4, top5: 92.0, size: 224}
+densenet161: {params: 28.7, gflops: 7.7, mb: 110, top1: 77.1, top5: 93.6, size: 224}
+densenet169: {params: 14.1, gflops: 3.4, mb: 55, top1: 75.6, top5: 92.8, size: 224}
+densenet201: {params: 20.0, gflops: 4.3, mb: 77, top1: 76.9, top5: 93.4, size: 224}
+mobilenet-v2: {params: 3.5, gflops: 0.3, mb: 14, top1: 72.2, top5: 90.8, size: 224}
+mobilenet-v3-small: {params: 2.5, gflops: 0.1, mb: 10, top1: 67.7, top5: 87.4, size: 224}
+mobilenet-v3-large: {params: 5.5, gflops: 0.2, mb: 21, top1: 75.3, top5: 92.6, size: 224}
+efficientnet-b0: {params: 5.3, gflops: 0.4, mb: 20, top1: 77.7, top5: 93.5, size: 224}
+efficientnet-b1: {params: 7.8, gflops: 0.7, mb: 30, top1: 79.8, top5: 94.9, size: 240}
+efficientnet-b2: {params: 9.1, gflops: 1.1, mb: 35, top1: 80.6, top5: 95.3, size: 288}
+efficientnet-b3: {params: 12.2, gflops: 1.8, mb: 47, top1: 82.0, top5: 96.1, size: 300}
+efficientnet-b4: {params: 19.3, gflops: 4.4, mb: 74, top1: 83.4, top5: 96.6, size: 380}
+efficientnet-b5: {params: 30.4, gflops: 10.3, mb: 117, top1: 83.4, top5: 96.6, size: 456}
+efficientnet-b6: {params: 43.0, gflops: 19.1, mb: 165, top1: 84.0, top5: 96.9, size: 528}
+efficientnet-b7: {params: 66.3, gflops: 37.7, mb: 255, top1: 84.1, top5: 96.9, size: 600}
+regnet-y-400mf: {params: 4.3, gflops: 0.4, mb: 17, top1: 75.8, top5: 92.7, size: 224}
+regnet-y-800mf: {params: 6.4, gflops: 0.8, mb: 25, top1: 78.8, top5: 94.5, size: 224}
+regnet-y-1.6gf: {params: 11.2, gflops: 1.6, mb: 43, top1: 80.9, top5: 95.4, size: 224}
+regnet-y-3.2gf: {params: 19.4, gflops: 3.2, mb: 75, top1: 82.0, top5: 96.0, size: 224}
+regnet-y-8gf: {params: 39.4, gflops: 8.5, mb: 151, top1: 82.8, top5: 96.3, size: 224}
+regnet-y-16gf: {params: 83.6, gflops: 15.9, mb: 319, top1: 82.9, top5: 96.3, size: 224}
+regnet-y-32gf: {params: 145.0, gflops: 32.3, mb: 554, top1: 83.4, top5: 96.5, size: 224}
+vit-b16: {params: 86.6, gflops: 17.6, mb: 330, top1: 81.1, top5: 95.3, size: 224}
+vit-b32: {params: 88.2, gflops: 4.4, mb: 337, top1: 75.9, top5: 92.5, size: 224}
+vit-l16: {params: 304.3, gflops: 61.6, mb: 1161, top1: 79.7, top5: 94.6, size: 224}
+vit-l32: {params: 306.5, gflops: 15.4, mb: 1169, top1: 77.0, top5: 93.1, size: 224}
+vit-h14: {params: 633.5, gflops: 1016.7, mb: 2417, top1: 88.6, top5: 98.7, size: 518}
+swin-t: {params: 28.3, gflops: 4.5, mb: 108, top1: 81.5, top5: 95.8, size: 224}
+swin-s: {params: 49.6, gflops: 8.7, mb: 190, top1: 83.2, top5: 96.4, size: 224}
+swin-b: {params: 87.8, gflops: 15.4, mb: 335, top1: 83.6, top5: 96.6, size: 224}
+swin-v2-t: {params: 28.4, gflops: 5.9, mb: 109, top1: 82.1, top5: 96.1, size: 256}
+swin-v2-s: {params: 49.7, gflops: 11.5, mb: 191, top1: 83.7, top5: 96.8, size: 256}
+swin-v2-b: {params: 87.9, gflops: 20.3, mb: 336, top1: 84.1, top5: 96.9, size: 256}
+efficientnet-v2-s: {params: 21.5, gflops: 8.4, mb: 83, top1: 84.2, top5: 96.9, size: 384}
+efficientnet-v2-m: {params: 54.1, gflops: 24.6, mb: 208, top1: 85.1, top5: 97.2, size: 480}
+efficientnet-v2-l: {params: 118.5, gflops: 56.1, mb: 455, top1: 85.8, top5: 97.8, size: 480}
+convnext-tiny: {params: 28.6, gflops: 4.5, mb: 109, top1: 82.5, top5: 96.1, size: 224}
+convnext-small: {params: 50.2, gflops: 8.7, mb: 192, top1: 83.6, top5: 96.7, size: 224}
+convnext-base: {params: 88.6, gflops: 15.4, mb: 338, top1: 84.1, top5: 96.9, size: 224}
+convnext-large: {params: 197.8, gflops: 34.4, mb: 755, top1: 84.4, top5: 97.0, size: 224}
+yolo_nas_s: {map: 47.5, size: 640}
+yolo_nas_m: {map: 51.55, size: 640}
+yolo_nas_l: {map: 52.22, size: 640}

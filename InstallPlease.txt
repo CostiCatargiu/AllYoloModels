@@ -1,0 +1,19 @@
+chmod +X DownloadModel.sh
+chmod +X YoloModelsEval.sh
+chmod +X YoloModelsInference.sh
+chmod +X YoloModelsTrain.sh
+chmod +X YoloModelsExport.sh
+
+sudo snap install yq
+pip install nvidia-tensorrt
+pip install pycuda
+pip install cuda-python
+sudo apt install curl
+pip install onnx
+install tensorrt 8.5
+
+
+/usr/src/tensorrt/bin/trtexec --onnx=/home/constantin/Doctorat/YoloLib/ExperimentalResults/YoloV7/weights/yolov7.onnx \
+                    --saveEngine=/home/constantin/Doctorat/YoloLib/ExperimentalResults/YoloV7/weights/yolov7f.trt
+
+./YoloModelsInference.sh yolov7x --video_index 1 --fontSize 1.2 --fontThickness 2 --ypos 34 --initialypos 20 --labelTextSize 2 --weightsType engine  --count "car,person,bicycle,bus,truck,train,traffic light"

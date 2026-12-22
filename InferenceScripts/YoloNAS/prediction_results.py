@@ -1,7 +1,8 @@
-import os
+import os, sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import List, Optional, Tuple, Iterator, Union
+from collections import Counter
 
 import cv2, time
 import numpy as np
@@ -18,6 +19,11 @@ from .predictions import Prediction, DetectionPrediction, ClassificationPredicti
 from ...datasets.data_formats.bbox_formats import convert_bboxes
 
 from tqdm import tqdm
+
+project_path = '/home/constantin/Doctorat/YoloModels/YoloLib2/InferenceScripts/'
+sys.path.append(project_path)
+from UtilFunctions import show_detailsNAS
+display_info = int(os.environ.get('DISPLAY_INFO'))
 
 list_result = []
 @dataclass
@@ -107,7 +113,7 @@ class ImageDetectionPrediction(ImagePrediction):
     image: np.ndarray
     prediction: DetectionPrediction
     class_names: List[str]
-    global list_result
+    global list_result, detss
 
     def draw(
         self,
@@ -164,6 +170,7 @@ class ImageDetectionPrediction(ImagePrediction):
         else:
             target_bboxes_xyxy = target_bboxes
         list_resultt = []
+        global detss
         detss = []
         plot_targets = any([len(tbbx) > 0 for tbbx in target_bboxes_xyxy])
         color_mapping = color_mapping or generate_color_mapping(len(self.class_names))
@@ -185,15 +192,11 @@ class ImageDetectionPrediction(ImagePrediction):
                 )
             list_resultt.append(f"{self.class_names[class_id]} {score}")
             detss.append(f"{self.class_names[class_id]}")
-        time2 = time.time()
-        inf_time = (time2 - time1) * 1000
-        # print(1.0/inf_time)
         with open("/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/infer/results.txt",'a') as f:
             for item in list_resultt:
                 f.write(f"{item} ")  # Add a newline character after each string
             f.write(", ")
-        with open("/home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloNAS/infer/dets.txt",'w') as f:
-            f.write(" ".join(detss))
+
 
         if plot_targets:
             target_image = self.image.copy()
@@ -644,7 +647,24 @@ class VideoDetectionPrediction(VideoPredictions):
         :param class_names:     List of class names to show. By default, is None which shows all classes using during training.
         """
         frames = self.draw(box_thickness=box_thickness, show_confidence=show_confidence, color_mapping=color_mapping, class_names=class_names)
-        save_video(output_path=output_path, frames=frames, fps=self.fps)
+        framess = []
+        for frame in frames:
+            frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+            if display_info == 1:
+                classes = detss.split()
+                word_count = Counter(classes)
+                dets = []
+                for word, count in word_count.items():
+                    dets.extend([str(count), word])
+
+                img = show_detailsNAS(frame, dets)
+            else:
+                cv2.imshow("result", im0)
+                if cv2.waitKey(1) & 0xFF == ord('q'):
+                    exit(1)
+            img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
+            framess.append(img)
+        save_video(output_path=output_path, frames=framess, fps=self.fps)
 
 
 @dataclass

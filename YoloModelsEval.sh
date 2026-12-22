@@ -21,7 +21,7 @@ delete_cache
 usage() {
     echo "Usage: $0 <required param> [optional_param1] [optional_param2]"
     echo "Parameters:"
-    echo "  required_param: (select_model)-YoloModel that want to use for eval: egg. yolov5s, yolov5m, yolov6s, yolov7, yolov8s, yolov8m, yolov9-c, gelan-c"
+    echo "  required_param: (select_model)-YoloModel that want to use for eval: egg. yolov5s, yolov5m, yolov6s, yolov7, yolov8s, yolov8m, yolov9-c, gelan-c, yolov10b"
     echo "  optional_param1 (datasetPath): default: = $datasetPath"
     echo "  optional_param2 (weights): default: = /ExperimentalResults/YoloV.../weights/model.pt"
     echo "  optional_param3 (batchSize): default: = $batchSize"
@@ -106,7 +106,7 @@ if [[ "$select_model" == *"yolov5"* ]]; then
         --iou-thres $iouThr\
         --batch-size $batchSize \
         --project $experimetsPath/YoloV5/eval \
-        --name exp \
+        --name exp_trafficp \
 
     if [[ "$testSplit" == *"test"* ]]; then
         evalSelect
@@ -143,7 +143,7 @@ elif [[ "$select_model" == *"yolov6"* ]]; then
         --conf-thres $confThr \
         --iou-thres $iouThr\
         --save_dir  $experimetsPath/YoloV6/eval/eval \
-        --name exp \
+        --name exp_trafficp \
         --verbose \
         --do_coco_metric True --do_pr_metric True --plot_curve True --plot_confusion_matrix
 
@@ -184,7 +184,7 @@ elif [[ "$select_model" == *"yolov7"* ]]; then
         --conf-thres $confThr \
         --iou-thres $iouThr \
         --project $experimetsPath/YoloV7/eval \
-        --name exp \
+        --name exp_trafficp \
         --iou $iouThr
 
     if [[ "$testSplit" == *"test"* ]]; then
@@ -210,7 +210,7 @@ elif [[ "$select_model" == *"yolov8"* ]]; then
         mode=val \
         model=$weight \
         project=$experimetsPath/YoloV8/eval \
-        name=exp \
+        name=exp_trafficp \
         data=$datasetPath \
         imgsz=$imgSize \
         conf=$confThr \
@@ -251,7 +251,7 @@ elif [[ "$select_model" == *"yolov9"* && "$select_model" != *"converted"* ]]; th
         --conf-thres $confThr \
         --iou-thres $iouThr \
         --project $experimetsPath/YoloV9/eval \
-        --name exp \
+        --name exp_trafficp \
         --img $imgSize \
 
     if [[ "$testSplit" == *"test"* ]]; then
@@ -289,7 +289,7 @@ elif [[ "$select_model" == *"gelan"* || "$select_model" == *"converted"* ]]; the
         --conf-thres $confThr \
         --iou-thr $iouThr\
         --project $experimetsPath/YoloV9/evalGelan \
-        --name exp \
+        --name exp_trafficp \
         --img $imgSize \
 
     if [[ "$testSplit" == *"test"* ]]; then
@@ -323,7 +323,7 @@ elif [[ "$select_model" == *"yolov10"* ]]; then
         mode=val \
         model=$weight \
         project=$experimetsPath/YoloV10/eval \
-        name=exp \
+        name=exp_trafficp \
         data=$datasetPath \
         imgsz=$imgSize \
         conf=$confThr \

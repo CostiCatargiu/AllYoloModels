@@ -5,20 +5,21 @@ source UtilFunctions.sh
 #delete_cache
 
 datasetPath=$(yq e '.datasetPath' parameters.yaml)
-conf_thr=0.4
+conf_thr=0.2
 device=0
 thr_metric=0.6
 fontSize=1.0
 fontThickness=4
 ypos=40
 labelTextColor="white"
-labelTextSize=2
+labelTextSize=1
 video_index=1
 initialypos=20
-nrCompareFrames=4
+nrCompareFrames=2
 boxSimilarity=5
 saveConfusedPred=true
 weightsType=pytorch
+display_info=1
 
 # Check if the required parameter is provided
 if [ "$#" -eq 0 ]; then
@@ -57,8 +58,9 @@ usage() {
     echo "  optional_param13 (-p13 || --labelTextSize): default: = $labelTextSize"
     echo "  optional_param14 (-p14 || --nrCompareFrames): default: = $nrCompareFrames"
     echo "  optional_param15 (-p15 || --saveConfusedPred): default: = $saveConfusedPred"
-    echo "  optional_param15 (-p16 || --boxSimilarity): default: = $boxSimilarity"
-    echo "  optional_param15 (-p16 || --weightsType): default: = $weightsType"
+    echo "  optional_param16 (-p16 || --boxSimilarity): default: = $boxSimilarity"
+    echo "  optional_param17 (-p17 || --weightsType): default: = $weightsType"
+    echo "  optional_param18 (-p18 || --display_info): default: = $display_info"
 
 
 }
@@ -136,6 +138,11 @@ while [[ "$#" -gt 0 ]]; do
             shift 2
             ;;
 
+        -p18|--display_info)
+            display_info="$2"
+            shift 2
+            ;;
+
 
         *)  # Unknown option
             echo "Unknown option: $1"
@@ -177,6 +184,7 @@ export BOX_SIMILARITY="$boxSimilarity"
 export FONT_SCALE="$fontSize"
 export FONT_THICKNESS="$fontThickness"
 export POS_SCALE="$ypos"
+export DISPLAY_INFO="$display_info"
 
 if [[ "$device" == *"cpu"* ]]; then
   device_name=$cpu_name
@@ -189,7 +197,37 @@ export DEVICE_PARAMETER="$device_name"
 if [[ "$select_model" == *"yolov5"* ]]; then
     if [ -z "$weights" ]; then
         weight=$experimetsPath/YoloV5/weights/$select_model.pt
+        if [[ "$weightsType" == *"pytorch"* ]]; then
+            weight=$experimetsPath/YoloV5/weights/$select_model.pt
+        elif [[ "$weightsType" == *"onnx"* ]]; then
+            weight=$experimetsPath/YoloV5/weights/$select_model.onnx
+            if [[ -f "$weight" ]]; then
+                echo "ONNX file found: $weight"
+            else
+                read -p "ONNX file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --exportType onnx
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        elif [[ "$weightsType" == *"engine"* ]]; then
+            weight=$experimetsPath/YoloV5/weights/$select_model.engine
+            if [[ -f "$weight" ]]; then
+                echo "Engine file found: $weight"
+            else
+                read -p "Engine file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType engine? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --exportType engine
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        fi
     fi
+
 
     if [[ "$weights" == *"exp"* ]]; then
         if [[ "$weightsType" == *"pytorch"* ]]; then
@@ -241,21 +279,79 @@ if [[ "$select_model" == *"yolov5"* ]]; then
         --source $source_video \
         --conf-thres $conf_thr \
         --project $experimetsPath/YoloV5/infer \
-        --name exp \
+        --name exp_trafficp \
         --device $device \
         --view-img
 
 
-    cd "$inferenceScriptsPath"
-      python3 ExtractFramesDuplicate.py $experimetsPath/YoloV5/infer
+#    cd "$inferenceScriptsPath"
+#      python3 ExtractFramesDuplicate.py $experimetsPath/YoloV5/infer
 
 elif [[ "$select_model" == *"yolov6"* ]]; then
     if [ -z "$weights" ]; then
         weight=$experimetsPath/YoloV6/weights/$select_model.pt
+        if [[ "$weightsType" == *"pytorch"* ]]; then
+            weight=$experimetsPath/YoloV6/weights/$select_model.pt
+        elif [[ "$weightsType" == *"onnx"* ]]; then
+            weight=$experimetsPath/YoloV6/weights/$select_model.onnx
+            if [[ -f "$weight" ]]; then
+                echo "ONNX file found: $weight"
+            else
+                read -p "ONNX file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --exportType onnx
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        elif [[ "$weightsType" == *"engine"* ]]; then
+            weight=$experimetsPath/YoloV6/weights/$select_model.trt
+            if [[ -f "$weight" ]]; then
+                echo "Engine file found: $weight"
+            else
+                read -p "Engine file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType engine? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --exportType engine
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        fi
     fi
 
+
     if [[ "$weights" == *"exp"* ]]; then
-        weight=${current_location}/ExperimentalResults/YoloV6/train/${weights}/weights/best_ckpt.pt
+        if [[ "$weightsType" == *"pytorch"* ]]; then
+            weight=${current_location}/ExperimentalResults/YoloV6/train/${weights}/weights/best.pt
+        elif [[ "$weightsType" == *"onnx"* ]]; then
+            weight=${current_location}/ExperimentalResults/YoloV6/train/${weights}/weights/best.onnx
+            if [[ -f "$weight" ]]; then
+                echo "ONNX file found: $weight"
+            else
+                read -p "ONNX file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        elif [[ "$weightsType" == *"engine"* ]]; then
+            weight=${current_location}/ExperimentalResults/YoloV6/train/${weights}/weights/best.trt
+            if [[ -f "$weight" ]]; then
+                echo "Engine file found: $weight"
+            else
+                read -p "Engine file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType engine? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --weights $weights --exportType engine
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        fi
     fi
     export WEIGHTS_USED="$weight"
 
@@ -266,20 +362,26 @@ elif [[ "$select_model" == *"yolov6"* ]]; then
     cp "$source_file" "$destination_directory"
     cp "$source_file1" "$destination_directory1"
     cd "$current_location/YoloModels/YoloV6/"
-    python3 InferenceYoloV6.py \
-        --weights $weight \
-        --source $source_video \
-        --conf-thres $conf_thr \
-        --project $experimetsPath/YoloV6/infer\
-        --name exp \
-        --view-img \
-        --device $device \
-        --yaml $datasetPath
 
-        if [ "$saveConfusedPred" = "true" ]; then
-          cd "$inferenceScriptsPath"
-             python3 ExtractFramesDuplicate.py $experimetsPath/YoloV6/infer
-        fi
+    if [[ "$weightsType" == *"pytorch"* ]]; then
+        python3 InferenceYoloV6.py \
+            --weights $weight \
+            --source $source_video \
+            --conf-thres $conf_thr \
+            --project $experimetsPath/YoloV6/infer\
+            --name exp_trafficp \
+            --view-img \
+            --device $device \
+            --yaml $datasetPath
+    elif [[ "$weightsType" == *"engine"* ]]; then
+      cd "/home/constantin/Doctorat//YoloLib/YoloModels/YoloV6/TensorRT-For-YOLO-Series/"
+      python3 trt.py -e $weight  -v $source_video --end2end
+    fi
+
+#    if [ "$saveConfusedPred" = "true" ]; then
+#      cd "$inferenceScriptsPath"
+#         python3 ExtractFramesDuplicate.py $experimetsPath/YoloV6/infer
+#    fi
 
 elif [[ "$select_model" == *"yolov7"* ]]; then
     source_file="$inferenceScriptsPath/YoloV7/InferenceYoloV7.py"
@@ -296,31 +398,100 @@ elif [[ "$select_model" == *"yolov7"* ]]; then
         echo "Download weights $select_model.pt..."
         curl -L -o "$select_model.pt" "$weights_url"
     fi
+
     if [ -z "$weights" ]; then
         weight=$experimetsPath/YoloV7/weights/$select_model.pt
+        if [[ "$weightsType" == *"pytorch"* ]]; then
+            weight=$experimetsPath/YoloV7/weights/$select_model.pt
+        elif [[ "$weightsType" == *"onnx"* ]]; then
+            weight=$experimetsPath/YoloV7/weights/$select_model.onnx
+            if [[ -f "$weight" ]]; then
+                echo "ONNX file found: $weight"
+            else
+                read -p "ONNX file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    cd "$current_location"
+                    ./YoloModelsExport.sh $select_model --exportType onnx
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        elif [[ "$weightsType" == *"engine"* ]]; then
+            weight=$experimetsPath/YoloV7/weights/$select_model.trt
+            if [[ -f "$weight" ]]; then
+                echo "Engine file found: $weight"
+            else
+                read -p "Engine file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType engine? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    cd "$current_location"
+                    ./YoloModelsExport.sh $select_model --exportType engine
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        fi
     fi
 
     if [[ "$weights" == *"exp"* ]]; then
-        weight=${current_location}/ExperimentalResults/YoloV7/train/${weights}/weights/best.engine
+        weight=${current_location}/ExperimentalResults/YoloV7/train/${weights}/weights/best.pt
+        if [[ "$weightsType" == *"pytorch"* ]]; then
+        weight=${current_location}/ExperimentalResults/YoloV7/train/${weights}/weights/best.pt
+        elif [[ "$weightsType" == *"onnx"* ]]; then
+            weight=${current_location}/ExperimentalResults/YoloV7/train/${weights}/weights/best.onnx
+            if [[ -f "$weight" ]]; then
+                echo "ONNX file found: $weight"
+            else
+                read -p "ONNX file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --weights $weights --exportType onnx
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        elif [[ "$weightsType" == *"engine"* ]]; then
+            weight=${current_location}/ExperimentalResults/YoloV7/train/${weights}/weights/best.trt
+            if [[ -f "$weight" ]]; then
+                echo "Engine file found: $weight"
+            else
+                read -p "Engine file not found. Do you want to execute ./YoloModelsExport.sh $select_model --weights $weights --exportType engine? (y/n): " response
+                if [[ "$response" == "y" || "$response" == "Y" ]]; then
+                    ./YoloModelsExport.sh $select_model --weights $weights --exportType engine
+                else
+                    echo "Command execution cancelled."
+                    exit 1
+                fi
+            fi
+        fi
     fi
     export WEIGHTS_USED="$weight"
 
-    cd "$current_location/YoloModels/YoloV7/"
-    python3 InferenceYoloV7.py \
-        --weights $weight \
-        --source $source_video \
-        --project $experimetsPath/YoloV7/infer \
-        --name exp \
-        --view-img \
-        --conf-thres $conf_thr\
-        --device $device
-#        python3 export.py --weights /home/constantin/Doctorat/YoloModels/YoloLib2/ExperimentalResults/YoloV7/train/exp_best/weights/best.pt \
-#         --grid --end2end --simplify --topk-all 100 --iou-thres 0.65 --conf-thres 0.35 --img-size 640 640
 
-        if [ "$saveConfusedPred" = "true" ]; then
-        cd "$inferenceScriptsPath"
-           python3 ExtractFramesDuplicate.py $experimetsPath/YoloV7/infer
-        fi
+    if [[ "$weightsType" == *"pytorch"* ]]; then
+      cd "$current_location/YoloModels/YoloV7/"
+      python3 InferenceYoloV7.py \
+          --weights "$weight" \
+          --source "$source_video" \
+          --project "$experimetsPath/YoloV7/infer" \
+          --name exp_trafficp \
+          --view-img \
+          --conf-thres "$conf_thr" \
+          --device "$device"
+
+    elif [[ "$weightsType" == *"engine"* ]]; then
+      cd "$current_location/InferenceScripts/YoloV7/"
+      python3 InferenceTRT.py $source_video  $weight
+
+    fi
+
+#    if [ "$saveConfusedPred" = "true" ]; then
+#      cd "$inferenceScriptsPath"
+#      python3 ExtractFramesDuplicate.py "$experimetsPath/YoloV7/infer"
+#
+#    fi
+
 
 elif [[ "$select_model" == *"yolov8"* ]]; then
     if [ -z "$weights" ]; then
@@ -407,7 +578,7 @@ elif [[ "$select_model" == *"yolov8"* ]]; then
         --source $source_video \
         --conf-thres $conf_thr \
         --project $experimetsPath/YoloV8/infer \
-        --name exp \
+        --name exp_trafficp \
         --device $device
 
     if [ "$saveConfusedPred" = "true" ]; then
@@ -505,7 +676,7 @@ elif [[ "$select_model" == *"yolov9"* && "$select_model" != *"converted"* ]]; th
         --source $source_video \
         --conf-thres $conf_thr \
         --project $experimetsPath/YoloV9/infer \
-        --name exp \
+        --name exp_trafficp \
         --view-img \
         --device $device
 
@@ -604,7 +775,7 @@ elif [[ "$select_model" == *"gelan"* || "$select_model" == *"converted"* ]]; the
         --source $source_video \
         --conf-thres $conf_thr \
         --project $experimetsPath/YoloV9/inferGelan \
-        --name exp \
+        --name exp_trafficp \
         --view-img \
         --imgsz 640 \
         --device $device
@@ -712,7 +883,7 @@ elif [[ "$select_model" == *"yolov10"* ]]; then
         --source $source_video \
         --conf-thres $conf_thr \
         --project $experimetsPath/YoloV10/infer \
-        --name exp \
+        --name exp_trafficp \
         --device $device
 
     if [ "$saveConfusedPred" = "true" ]; then
@@ -720,10 +891,18 @@ elif [[ "$select_model" == *"yolov10"* ]]; then
            python3 ExtractFramesDuplicate.py $experimetsPath/YoloV10/infer
     fi
 
-elif [[ "$select_model" == *"yolonas"* ]]; then
-    cd "$current_location/InferenceScripts/YoloNAS/"
-    python3 InferenceYoloNAS.py
+elif [[ "$select_model" == *"yolo_nas"* ]]; then
 
+  if [ -z "$weights" ]; then
+      weight=$select_model
+
+  elif [[ "$weights" == *"exp"* ]]; then
+      weight=${current_location}/ExperimentalResults/YoloNAS/train/${weights}/average_model.pth
+  fi
+
+  cd "$current_location/InferenceScripts/YoloNAS/"
+#    python3 InferenceYoloNAS.py
+    python3 InferenceYoloNAS.py  --weights $weight --source $source_video --datasetpath $datasetPath --model $select_model
 else
     echo "Invalid model. Please provide either 'yolov5', 'yolov6', 'yolov7', 'yolov8', 'yolov9' or 'yolonas'."
 fi

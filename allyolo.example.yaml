@@ -1,0 +1,40 @@
+# AllYolo project configuration. Copy this file to allyolo.yaml and adjust it; allyolo.yaml is not kept in git.
+# Without allyolo.yaml AllYolo uses the folders below inside the repository and creates its own environments.
+# Paths may be absolute or relative to this file.
+
+runs_dir: runs          # every train / val / predict / export run gets a folder here
+weights_dir: weights    # pretrained checkpoints are downloaded here once
+repos_dir: repos        # original repositories (YOLOv5, YOLOv7, YOLOv9) cloned by `allyolo setup`
+envs_dir: envs          # virtual environments created by `allyolo setup`
+
+defaults:
+  imgsz: 640
+  batch: 16
+  device: "0"
+  epochs: 100
+  workers: 8
+  val_conf: 0.001       # standard mAP evaluation threshold
+  val_iou: 0.7
+  predict_conf: 0.25
+  predict_iou: 0.7
+
+# Python environment of each backend. Without an entry, AllYolo uses envs/<name>/bin/python
+# (created by `allyolo setup <name>` or the Install buttons on the Models page). `pythonpath` puts a
+# source tree first on the import path, e.g. a patched Ultralytics checkout.
+envs:
+  # ultralytics:
+  #   python: /path/to/venv/bin/python
+  # yolov12:
+  #   python: /path/to/venv/bin/python
+  #   pythonpath: /path/to/YoloV12          # the Ultralytics copy your YOLOv12 weights need
+  # yolov5: {python: envs/yolov5/bin/python, repo: repos/yolov5}
+
+# Named datasets: name -> data.yaml (or the folder that contains it)
+datasets:
+  # weapons: /path/to/WeaponDataset/data.yaml
+  # coco: /path/to/coco.yaml
+
+# Extra model families or overrides of catalog entries, e.g.
+# families:
+#   yolo12:
+#     env: ultralytics

@@ -1,0 +1,1249 @@
+# Model catalog: every family AllYolo knows how to run.
+#
+# A family expands into model names through `name` and `sizes`  ({size} is replaced),
+# e.g. yolo11 + sizes [n, s] -> yolo11n, yolo11s.
+#
+#   backend : ultralytics  -> run through the Ultralytics Python API (runners/ultra_runner.py)
+#             repo         -> run the original authors' scripts (train.py / val.py / detect.py / export.py)
+#   env     : name of the Python environment to use (mapped to an interpreter in allyolo.yaml,
+#             or found automatically in envs/<env>/bin/python)
+#   weights : pretrained checkpoint name; Ultralytics downloads it by itself, repo backends use weights_url
+#
+# Command templates (repo backend): a list of tokens. "{key}" is filled from the job; a token whose
+# placeholder has no value is dropped. A 2-item list is a flag + value pair, dropped together.
+# Adding a new model family = adding a block here. No Python change needed.
+
+families:
+
+  # ------------------------------------------------------------------ Ultralytics API
+  yolov8:
+    title: YOLOv8
+    group: YOLO
+    year: 2023
+    released: "2023-01"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolov8{size}"
+    sizes: [n, s, m, l, x]
+    weights: "yolov8{size}.pt"
+    cfg: "yolov8{size}.yaml"
+
+  yolov10:
+    title: YOLOv10
+    group: YOLO
+    year: 2024
+    released: "2024-05"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolov10{size}"
+    sizes: [n, s, m, b, l, x]
+    weights: "yolov10{size}.pt"
+    cfg: "yolov10{size}.yaml"
+
+  yolo11:
+    title: YOLO11
+    group: YOLO
+    year: 2024
+    released: "2024-09"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolo11{size}"
+    aliases: ["yolov11{size}"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo11{size}.pt"
+    cfg: "yolo11{size}.yaml"
+
+  yolo12:
+    title: YOLOv12
+    group: YOLO
+    year: 2025
+    released: "2025-02"
+    backend: ultralytics
+    env: yolov12          # map it to the venv + ultralytics source you trained with (see allyolo.yaml)
+    name: "yolo12{size}"
+    aliases: ["yolov12{size}"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo12{size}.pt"
+    cfg: "yolo12{size}.yaml"
+
+  yolo26:
+    title: YOLO26
+    group: YOLO
+    year: 2025
+    released: "2025-09"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolo26{size}"
+    aliases: ["yolov26{size}"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo26{size}.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26{size}.pt"
+    cfg: "yolo26{size}.yaml"
+
+  rtdetr:
+    title: RT-DETR
+    group: Detection transformers
+    year: 2023
+    released: "2023-04"
+    backend: ultralytics
+    env: ultralytics
+    arch: rtdetr
+    name: "rtdetr-{size}"
+    sizes: [l, x]
+    weights: "rtdetr-{size}.pt"
+    cfg: "rtdetr-{size}.yaml"
+
+  # ------------------------------------------------------------------ detection transformers from the Hugging Face Hub
+  # Run with the Hugging Face `transformers` package, which AllYolo adds next to the Ultralytics environment (env:
+  # transformers, see OVERLAYS in config.py). `hf` is the model's id on the Hub: the weights are fetched the first time
+  # (into weights/huggingface/). All are trained on COCO and give its 80 classes with the YOLO class ids. Inference,
+  # Compare, Small objects and label suggestions only: AllYolo does not train or validate them.
+  detr:
+    title: DETR
+    group: Detection transformers
+    year: 2020
+    released: "2020-05"
+    backend: transformers
+    env: transformers
+    train: false
+    hf_type: detr
+    name: "detr-{size}"
+    sizes: [r50, r101]
+    imgsz: 800
+    size_overrides:
+      r50: {hf: facebook/detr-resnet-50}
+      r101: {hf: facebook/detr-resnet-101}
+    check_imports: [transformers, timm]
+    notes: >
+      Carion et al., ECCV 2020 (Facebook AI): the first detector built around a transformer. A ResNet turns the picture into
+      features; the transformer lets every part of the picture look at every other part, then 100 learned "object queries"
+      each answer with one box or "no object". No anchors, no NMS. Strong on large objects, weak on small ones, and slow to
+      train. Trained with 800 px pictures (short side): choose 800 for its full accuracy.
+
+  deformable-detr:
+    title: Deformable DETR
+    group: Detection transformers
+    year: 2020
+    released: "2020-10"
+    backend: transformers
+    env: transformers
+    train: false
+    hf_type: deformable_detr
+    name: "deformable-detr-{size}"
+    sizes: [r50]
+    imgsz: 800
+    size_overrides:
+      r50: {hf: SenseTime/deformable-detr}
+    check_imports: [transformers, timm]
+    notes: >
+      Zhu et al., ICLR 2021 (SenseTime): each query looks at a few sampled points on several feature scales instead of the
+      whole picture. Trains about 10 times faster than DETR and finds small objects much better. 800 px short side.
+
+  conditional-detr:
+    title: Conditional DETR
+    group: Detection transformers
+    year: 2021
+    released: "2021-08"
+    backend: transformers
+    env: transformers
+    train: false
+    hf_type: conditional_detr
+    name: "conditional-detr-{size}"
+    sizes: [r50]
+    imgsz: 800
+    size_overrides:
+      r50: {hf: microsoft/conditional-detr-resnet-50}
+    check_imports: [transformers, timm]
+    notes: >
+      Meng et al., ICCV 2021 (Microsoft): each query learns where to look from a reference point, so training converges
+      6 to 10 times faster than DETR. 800 px short side.
+
+  yolos:
+    title: YOLOS
+    group: Detection transformers
+    year: 2021
+    released: "2021-06"
+    backend: transformers
+    env: transformers
+    train: false
+    hf_type: yolos
+    name: "yolos-{size}"
+    sizes: [tiny, small, base]
+    imgsz: 512
+    size_overrides:
+      tiny: {hf: hustvl/yolos-tiny}
+      small: {hf: hustvl/yolos-small}
+      base: {hf: hustvl/yolos-base}
+    check_imports: [transformers]
+    notes: >
+      Fang et al., NeurIPS 2021: a plain Vision Transformer (ViT) used as a detector, with no convolutional backbone at all.
+      The picture is cut into 16 x 16 pixel patches that are read like words in a sentence, plus 100 detection tokens that
+      become the boxes. Shows what a pure transformer can do; slower and less accurate than the DETRs with a CNN backbone.
+      The tiny model was trained at 512 px, small and base at 800 px (short side).
+
+  rtdetr-v2:
+    title: RT-DETRv2
+    group: Detection transformers
+    year: 2024
+    released: "2024-07"
+    backend: transformers
+    env: transformers
+    train: false
+    hf_type: rt_detr_v2
+    name: "rtdetrv2-{size}"
+    sizes: [r18, r34, r50, r101]
+    size_overrides:
+      r18: {hf: PekingU/rtdetr_v2_r18vd}
+      r34: {hf: PekingU/rtdetr_v2_r34vd}
+      r50: {hf: PekingU/rtdetr_v2_r50vd}
+      r101: {hf: PekingU/rtdetr_v2_r101vd}
+    check_imports: [transformers]
+    notes: >
+      Lv et al., 2024 (Baidu): the second RT-DETR, a real-time detection transformer that competes with YOLO on speed. A CNN
+      backbone (ResNet-18 to 101), a hybrid encoder and a decoder with deformable attention; improved training recipe over
+      RT-DETR (the L and X models above). 640 x 640 px.
+
+  d-fine:
+    title: D-FINE
+    group: Detection transformers
+    year: 2024
+    released: "2024-10"
+    backend: transformers
+    env: transformers
+    train: false
+    hf_type: d_fine
+    name: "dfine-{size}"
+    sizes: [n, s, m, l, x]
+    size_overrides:
+      n: {hf: ustc-community/dfine-nano-coco}
+      s: {hf: ustc-community/dfine-small-coco}
+      m: {hf: ustc-community/dfine-medium-coco}
+      l: {hf: ustc-community/dfine-large-coco}
+      x: {hf: ustc-community/dfine-xlarge-coco}
+    check_imports: [transformers]
+    notes: >
+      Peng et al., ICLR 2025 (USTC): RT-DETR with boxes predicted as probability distributions that each decoder layer
+      refines (Fine-grained Distribution Refinement). Among the most accurate real-time detectors: D-FINE-L and X reach
+      54.0 and 55.8 AP on COCO. 640 x 640 px.
+
+  # ------------------------------------------------------------------ original repositories
+  # ------------------------------------------------------------------ original Darknet models, run with OpenCV (live only)
+  yolov2:
+    title: YOLOv2
+    group: YOLO
+    year: 2016
+    released: "2016-12"
+    backend: darknet
+    env: ultralytics          # needs only OpenCV, which Ultralytics installs: no extra environment
+    name: "yolov2{size}"
+    sizes: ["", "-tiny"]
+    weights: "yolov2{size}.weights"
+    weights_url: "https://data.pjreddie.com/files/yolov2{size}.weights"
+    extra_urls:
+      - "https://raw.githubusercontent.com/pjreddie/darknet/master/cfg/yolov2{size}.cfg"
+      - "https://raw.githubusercontent.com/AlexeyAB/darknet/master/data/coco.names"
+    notes: >
+      The original Darknet weights, loaded into PyTorch (GPU) or run with OpenCV (CPU-only machines). Inference, Compare and
+      Small objects work; training is not available for this family.
+
+  yolov3:
+    title: YOLOv3
+    group: YOLO
+    year: 2018
+    released: "2018-04"
+    backend: darknet
+    env: ultralytics
+    name: "yolov3{size}"
+    sizes: ["", "-tiny", "-spp"]
+    weights: "yolov3{size}.weights"
+    weights_url: "https://data.pjreddie.com/files/yolov3{size}.weights"
+    extra_urls:
+      - "https://raw.githubusercontent.com/AlexeyAB/darknet/master/cfg/yolov3{size}.cfg"
+      - "https://raw.githubusercontent.com/AlexeyAB/darknet/master/data/coco.names"
+    notes: >
+      The original Darknet weights, loaded into PyTorch (GPU) or run with OpenCV (CPU-only machines). For a version you
+      can train, use YOLOv3u below.
+
+  yolov3u:
+    title: YOLOv3u (Ultralytics)
+    group: YOLO
+    year: 2023
+    released: "2023-10"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolov3{size}u"
+    sizes: ["", "-tiny", "-spp"]
+    weights: "yolov3{size}u.pt"
+    cfg: "yolov3{size}u.yaml"
+
+  yolov4:
+    title: YOLOv4
+    group: YOLO
+    year: 2020
+    released: "2020-04"
+    backend: darknet
+    env: ultralytics
+    name: "yolov4{size}"
+    sizes: ["", "-tiny"]
+    weights: "yolov4{size}.weights"
+    weights_url: "https://github.com/AlexeyAB/darknet/releases/download/darknet_yolo_v3_optimal/yolov4.weights"
+    size_overrides:
+      "-tiny": {weights_url: "https://github.com/AlexeyAB/darknet/releases/download/darknet_yolo_v4_pre/yolov4-tiny.weights"}
+    extra_urls:
+      - "https://raw.githubusercontent.com/AlexeyAB/darknet/master/cfg/yolov4{size}.cfg"
+      - "https://raw.githubusercontent.com/AlexeyAB/darknet/master/data/coco.names"
+    notes: >
+      The original Darknet weights, loaded into PyTorch (GPU) or run with OpenCV (CPU-only machines). Inference, Compare and
+      Small objects work; training is not available for this family.
+
+  yolov1:
+    title: YOLOv1
+    group: YOLO
+    year: 2015
+    released: "2015-06"
+    status: planned
+    note: "Not possible: YOLOv1 only exists as a Darknet-1 model whose layer types no current runtime can load (OpenCV, PyTorch and ONNX all lack them), and no maintained weights exist."
+    name: "yolov1"
+
+  yolov5:
+    title: YOLOv5
+    group: YOLO
+    year: 2020
+    released: "2020-06"
+    backend: repo
+    env: yolov5
+    name: "yolov5{size}"
+    sizes: [n, s, m, l, x]
+    repo: {url: "https://github.com/ultralytics/yolov5.git", ref: "v7.0", dir: yolov5}
+    weights: "yolov5{size}.pt"
+    weights_url: "https://github.com/ultralytics/yolov5/releases/download/v7.0/yolov5{size}.pt"
+    cfg: "models/yolov5{size}.yaml"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "setuptools<81"]    # torch>=2.6 cannot load the v7.0 checkpoints (weights_only); pkg_resources
+    check_imports: ["models.common", "utils.general", "utils.augmentations"]
+    export_script: export.py
+    results: {csv: results.csv}
+    commands:
+      train:   ["{python}", "train.py", ["--data", "{data}"], ["--weights", "{weights}"], ["--cfg", "{cfg_scratch}"],
+                ["--epochs", "{epochs}"], ["--batch-size", "{batch}"], ["--img", "{imgsz}"], ["--device", "{device}"],
+                ["--project", "{project}"], ["--name", "{name}"], ["--patience", "{patience}"], ["--workers", "{workers}"], "--exist-ok"]
+      val:     ["{python}", "val.py", ["--data", "{data}"], ["--weights", "{weights}"], ["--task", "{split}"],
+                ["--img", "{imgsz}"], ["--batch-size", "{batch}"], ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"],
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--verbose"]
+      predict: ["{python}", "detect.py", ["--weights", "{weights}"], ["--source", "{source}"], ["--img", "{imgsz}"],
+                ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"], ["--device", "{device}"],
+                ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--save-txt", "--save-conf"]
+      export:  ["{python}", "export.py", ["--weights", "{weights}"], ["--img", "{imgsz}"], ["--device", "{device}"],
+                ["--include", "{format}"]]
+
+  yolov7:
+    title: YOLOv7
+    group: YOLO
+    year: 2022
+    released: "2022-07"
+    backend: repo
+    env: yolov7
+    name: "yolov7{size}"
+    sizes: ["", "-tiny", x, -w6, -e6, -d6, -e6e]
+    repo: {url: "https://github.com/WongKinYiu/yolov7.git", ref: main, dir: yolov7}
+    weights: "yolov7{size}.pt"
+    weights_url: "https://github.com/WongKinYiu/yolov7/releases/download/v0.1/yolov7{size}.pt"
+    train_weights_url: "https://github.com/WongKinYiu/yolov7/releases/download/v0.1/yolov7{size}_training.pt"
+    cfg: "cfg/training/yolov7{size}.yaml"
+    hyp: "data/hyp.scratch.p5.yaml"
+    train_script: train.py
+    size_overrides:          # P6 models train with train_aux.py and the p6 hyps; tiny has its own hyps
+      "-tiny": {hyp: "data/hyp.scratch.tiny.yaml",       # no yolov7-tiny_training.pt was published: train from the tiny checkpoint
+                train_weights_url: "https://github.com/WongKinYiu/yolov7/releases/download/v0.1/yolov7-tiny.pt"}
+      "-w6":   {hyp: "data/hyp.scratch.p6.yaml", train_script: train_aux.py}
+      "-e6":   {hyp: "data/hyp.scratch.p6.yaml", train_script: train_aux.py}
+      "-d6":   {hyp: "data/hyp.scratch.p6.yaml", train_script: train_aux.py}
+      "-e6e":  {hyp: "data/hyp.scratch.p6.yaml", train_script: train_aux.py}
+    pip_extra: ["torch<2.6", "torchvision<0.21", "numpy<1.24", "setuptools<81"]
+    check_imports: ["models.experimental", "utils.general", "utils.datasets"]   # torch>=2.6 cannot load the checkpoints; np.int in old code
+    python_max: "3.10"      # numpy<1.24 has no wheels for newer Pythons
+    label_cache: foreign_aside     # labels.cache written by Ultralytics/YOLOv5 crashes YOLOv7 -> moved aside before a run
+    notes: >
+      Needs Python <= 3.10 for numpy<1.24 (allyolo setup yolov7 --python python3.10).
+    results: {txt: results.txt}
+    commands:
+      train:   ["{python}", "{train_script}", ["--weights", "{weights}"], ["--cfg", "{cfg}"], ["--data", "{data}"],
+                ["--hyp", "{hyp}"], ["--epochs", "{epochs}"], ["--batch-size", "{batch}"], "--img-size", "{imgsz}", "{imgsz}",
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], ["--workers", "{workers}"], "--exist-ok"]
+      val:     ["{python}", "test.py", ["--data", "{data}"], ["--weights", "{weights}"], ["--task", "{split}"],
+                ["--img-size", "{imgsz}"], ["--batch-size", "{batch}"], ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"],
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--verbose"]
+      predict: ["{python}", "detect.py", ["--weights", "{weights}"], ["--source", "{source}"], ["--img-size", "{imgsz}"],
+                ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"], ["--device", "{device}"],
+                ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--save-txt", "--save-conf", "--no-trace"]
+      export:  ["{python}", "export.py", ["--weights", "{weights}"], "--img-size", "{imgsz}", "{imgsz}", "--grid", "--simplify"]
+
+  yolov9:
+    title: YOLOv9
+    group: YOLO
+    year: 2024
+    released: "2024-02"
+    backend: repo
+    env: yolov9
+    name: "yolov9-{size}"
+    sizes: [t, s, m, c, e]
+    repo: {url: "https://github.com/WongKinYiu/yolov9.git", ref: main, dir: yolov9}
+    weights: "yolov9-{size}.pt"
+    weights_url: "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/yolov9-{size}-converted.pt"
+    train_weights_url: "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/yolov9-{size}.pt"
+    size_overrides:          # only the converted YOLOv9-T was published; training starts from it (the matching layers load)
+      t: {train_weights_url: "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/yolov9-t-converted.pt"}
+    cfg: "models/detect/yolov9-{size}.yaml"
+    hyp: "data/hyps/hyp.scratch-high.yaml"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "setuptools<81"]    # setuptools: the code imports pkg_resources
+    check_imports: ["models.common", "utils.general", "utils.dataloaders"]
+    export_script: export.py
+    results: {csv: results.csv}
+    commands:
+      train:   ["{python}", "train_dual.py", ["--weights", "{weights}"], ["--cfg", "{cfg}"], ["--data", "{data}"],
+                ["--hyp", "{hyp}"], ["--epochs", "{epochs}"], ["--batch-size", "{batch}"], ["--img", "{imgsz}"],
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], ["--workers", "{workers}"],
+                ["--close-mosaic", "15"], "--exist-ok"]
+      val:     ["{python}", "val.py", ["--data", "{data}"], ["--weights", "{weights}"], ["--task", "{split}"],
+                ["--img", "{imgsz}"], ["--batch-size", "{batch}"], ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"],
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--verbose"]
+      predict: ["{python}", "detect.py", ["--weights", "{weights}"], ["--source", "{source}"], ["--img", "{imgsz}"],
+                ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"], ["--device", "{device}"],
+                ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--save-txt", "--save-conf"]
+      export:  ["{python}", "export.py", ["--weights", "{weights}"], ["--img", "{imgsz}"], ["--include", "{format}"], "--simplify"]
+    notes: >
+      Trained yolov9-* checkpoints contain the auxiliary branch; evaluate the re-parameterised ("converted")
+      weights with val.py, or a raw training checkpoint with val_dual.py (use --set script=val_dual.py).
+
+  gelan:
+    title: GELAN (YOLOv9 repo)
+    group: YOLO
+    year: 2024
+    released: "2024-02"
+    backend: repo
+    env: yolov9
+    name: "gelan-{size}"
+    sizes: [s, m, c, e]      # no GELAN-T weights were published
+    repo: {url: "https://github.com/WongKinYiu/yolov9.git", ref: main, dir: yolov9}
+    weights: "gelan-{size}.pt"
+    weights_url: "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/gelan-{size}.pt"
+    cfg: "models/detect/gelan-{size}.yaml"
+    hyp: "data/hyps/hyp.scratch-high.yaml"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "setuptools<81"]
+    check_imports: ["models.common", "utils.general", "utils.dataloaders"]
+    export_script: export.py
+    results: {csv: results.csv}
+    commands:
+      train:   ["{python}", "train.py", ["--weights", "{weights}"], ["--cfg", "{cfg}"], ["--data", "{data}"],
+                ["--hyp", "{hyp}"], ["--epochs", "{epochs}"], ["--batch-size", "{batch}"], ["--img", "{imgsz}"],
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], ["--workers", "{workers}"],
+                ["--close-mosaic", "15"], "--exist-ok"]
+      val:     ["{python}", "val.py", ["--data", "{data}"], ["--weights", "{weights}"], ["--task", "{split}"],
+                ["--img", "{imgsz}"], ["--batch-size", "{batch}"], ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"],
+                ["--device", "{device}"], ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--verbose"]
+      predict: ["{python}", "detect.py", ["--weights", "{weights}"], ["--source", "{source}"], ["--img", "{imgsz}"],
+                ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"], ["--device", "{device}"],
+                ["--project", "{project}"], ["--name", "{name}"], "--exist-ok", "--save-txt", "--save-conf"]
+      export:  ["{python}", "export.py", ["--weights", "{weights}"], ["--img", "{imgsz}"], ["--include", "{format}"], "--simplify"]
+
+  yolov6:
+    title: YOLOv6
+    group: YOLO
+    year: 2022
+    released: "2022-06"
+    backend: repo
+    env: yolov6
+    name: "yolov6{size}"
+    sizes: [n, s, m, l, n6, s6, m6, l6]
+    repo: {url: "https://github.com/meituan/YOLOv6.git", ref: main, dir: yolov6}
+    weights: "yolov6{size}.pt"
+    weights_url: "https://github.com/meituan/YOLOv6/releases/download/0.4.0/yolov6{size}.pt"
+    cfg: "configs/yolov6{size}_finetune.py"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "requests", "psutil", "pillow", "setuptools<81"]   # torch>=2.6 cannot load the checkpoints; the code
+                                                                                  # imports these without listing them
+    check_imports: ["yolov6.layers.common", "yolov6.core.inferer"]
+    notes: >
+      The n6/s6/m6/l6 models are trained for 1280 px: set the image size to 1280 for them.
+      Inference, Compare and Small objects work; the training/validation command templates below follow the
+      authors' tools/ scripts and have not been run end to end.
+    results: {}
+    commands:
+      train:   ["{python}", "tools/train.py", ["--data-path", "{data}"], ["--conf-file", "{cfg}"], ["--epochs", "{epochs}"],
+                ["--batch-size", "{batch}"], ["--img-size", "{imgsz}"], ["--device", "{device}"], ["--workers", "{workers}"],
+                ["--output-dir", "{project}"], ["--name", "{name}"]]
+      val:     ["{python}", "tools/eval.py", ["--data", "{data}"], ["--weights", "{weights}"], ["--task", "{split}"],
+                ["--img-size", "{imgsz}"], ["--batch-size", "{batch}"], ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"],
+                ["--device", "{device}"], ["--save_dir", "{project}"], ["--name", "{name}"], "--verbose"]
+      predict: ["{python}", "tools/infer.py", ["--weights", "{weights}"], ["--source", "{source}"], ["--img-size", "{imgsz}"],
+                ["--conf-thres", "{conf}"], ["--iou-thres", "{iou}"], ["--device", "{device}"],
+                ["--project", "{project}"], ["--name", "{name}"], "--save-txt"]
+      export:  ["{python}", "deploy/ONNX/export_onnx.py", ["--weights", "{weights}"], ["--img", "{imgsz}"]]
+
+  # ------------------------------------------------------------------ segmentation and pose
+  # `task` tells the app what the network draws besides boxes: segment -> an outline (mask) per object, pose -> keypoints.
+  # Each one is its own family, so the Models page lists and installs them like any other model. They share the
+  # environment (and, for the original repositories, the code) of their detection family. The Inference page draws masks and
+  # skeletons; training and validation through AllYolo stay detection-only for the original repositories.
+  yolov8-seg:
+    title: YOLOv8 segmentation
+    group: YOLO
+    line: yolov8
+    task: segment
+    year: 2023
+    released: "2023-01"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolov8{size}-seg"
+    sizes: [n, s, m, l, x]
+    weights: "yolov8{size}-seg.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8{size}-seg.pt"     # fetched by AllYolo: older Ultralytics versions do not know these names
+    cfg: "yolov8{size}-seg.yaml"
+
+  yolov8-pose:
+    title: YOLOv8 pose
+    group: YOLO
+    line: yolov8
+    task: pose
+    year: 2023
+    released: "2023-01"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolov8{size}-pose"
+    sizes: [n, s, m, l, x]
+    weights: "yolov8{size}-pose.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8{size}-pose.pt"     # fetched by AllYolo: older Ultralytics versions do not know these names
+    cfg: "yolov8{size}-pose.yaml"
+
+  yolo11-seg:
+    title: YOLO11 segmentation
+    group: YOLO
+    line: yolo11
+    task: segment
+    year: 2024
+    released: "2024-09"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolo11{size}-seg"
+    aliases: ["yolov11{size}-seg"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo11{size}-seg.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11{size}-seg.pt"     # fetched by AllYolo: older Ultralytics versions do not know these names
+    cfg: "yolo11{size}-seg.yaml"
+
+  yolo11-pose:
+    title: YOLO11 pose
+    group: YOLO
+    line: yolo11
+    task: pose
+    year: 2024
+    released: "2024-09"
+    backend: ultralytics
+    env: ultralytics
+    name: "yolo11{size}-pose"
+    aliases: ["yolov11{size}-pose"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo11{size}-pose.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11{size}-pose.pt"     # fetched by AllYolo: older Ultralytics versions do not know these names
+    cfg: "yolo11{size}-pose.yaml"
+
+  yolo12-seg:
+    title: YOLOv12 segmentation
+    group: YOLO
+    line: yolo12
+    task: segment
+    year: 2025
+    released: "2025-06"
+    backend: ultralytics
+    env: yolov12
+    name: "yolo12{size}-seg"
+    aliases: ["yolov12{size}-seg"]
+    sizes: [n, s, m, l, x]
+    weights: "yolov12{size}-seg.pt"
+    weights_url: "https://github.com/sunsmarterjie/yolov12/releases/download/seg/yolov12{size}-seg.pt"
+    cfg: "yolov12{size}-seg.yaml"
+    notes: >
+      Released by the YOLOv12 authors (their "seg" release). They were saved by a later version of the authors' attention
+      layer than V1.0 or official Ultralytics; AllYolo adapts the layer when it loads them, so any YOLOv12 code runs them.
+      There are no YOLOv12 pose weights.
+
+  yolo26-seg:
+    title: YOLO26 segmentation
+    group: YOLO
+    line: yolo26
+    task: segment
+    year: 2025
+    released: "2025-09"
+    backend: ultralytics
+    env: ultralytics-latest   # YOLO26 seg/pose heads need Ultralytics 8.4+ (an overlay env, see OVERLAYS in config.py)
+    name: "yolo26{size}-seg"
+    aliases: ["yolov26{size}-seg"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo26{size}-seg.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26{size}-seg.pt"     # fetched by AllYolo: older Ultralytics versions do not know these names
+    cfg: "yolo26{size}-seg.yaml"
+
+  yolo26-pose:
+    title: YOLO26 pose
+    group: YOLO
+    line: yolo26
+    task: pose
+    year: 2025
+    released: "2025-09"
+    backend: ultralytics
+    env: ultralytics-latest   # YOLO26 seg/pose heads need Ultralytics 8.4+ (an overlay env, see OVERLAYS in config.py)
+    name: "yolo26{size}-pose"
+    aliases: ["yolov26{size}-pose"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo26{size}-pose.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26{size}-pose.pt"     # fetched by AllYolo: older Ultralytics versions do not know these names
+    cfg: "yolo26{size}-pose.yaml"
+
+  yolov5-seg:
+    title: YOLOv5 segmentation
+    group: YOLO
+    line: yolov5
+    task: segment
+    year: 2022
+    released: "2022-11"
+    backend: repo
+    env: yolov5
+    name: "yolov5{size}-seg"
+    sizes: [n, s, m, l, x]
+    repo: {url: "https://github.com/ultralytics/yolov5.git", ref: "v7.0", dir: yolov5}
+    weights: "yolov5{size}-seg.pt"
+    weights_url: "https://github.com/ultralytics/yolov5/releases/download/v7.0/yolov5{size}-seg.pt"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "setuptools<81"]
+    check_imports: ["models.common", "utils.general", "utils.segment.general"]
+    notes: >
+      Uses the YOLOv5 code and environment. The Inference page draws the masks; training and validation through AllYolo are
+      not set up for it yet (use segment/train.py in the YOLOv5 folder).
+
+  yolov9-seg:
+    title: YOLOv9 segmentation
+    group: YOLO
+    line: yolov9
+    task: segment
+    year: 2024
+    released: "2024-02"
+    backend: repo
+    env: yolov9
+    name: "{size}-seg"
+    sizes: [gelan-c, yolov9-c]
+    repo: {url: "https://github.com/WongKinYiu/yolov9.git", ref: main, dir: yolov9}
+    weights: "{size}-seg.pt"
+    weights_url: "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/{size}-seg.pt"
+    size_overrides:          # the YOLOv9 checkpoint carries its training branch; the converted one is the one to run
+      yolov9-c: {weights_url: "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/yolov9-c-seg-converted.pt"}
+    pip_extra: ["torch<2.6", "torchvision<0.21", "setuptools<81"]
+    check_imports: ["models.common", "utils.general", "utils.segment.general"]
+    notes: >
+      Uses the YOLOv9 code and environment (GELAN-C and YOLOv9-C are the two segmentation models the authors released).
+      The Inference page draws the masks; training and validation through AllYolo are not set up for it yet.
+
+  yolov7-seg:
+    title: YOLOv7 segmentation
+    group: YOLO
+    line: yolov7
+    task: segment
+    year: 2022
+    released: "2022-09"
+    backend: repo
+    env: yolov7
+    name: "yolov7{size}-seg"
+    sizes: [""]
+    repo: {url: "https://github.com/WongKinYiu/yolov7.git", ref: u7, dir: yolov7-u7, sub: seg, separate: true}
+    weights: "yolov7-seg.pt"
+    weights_url: "https://github.com/WongKinYiu/yolov7/releases/download/v0.1/yolov7-seg.pt"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "numpy<1.24", "setuptools<81"]
+    check_imports: ["models.common", "utils.general", "utils.segment.general"]
+    python_max: "3.10"
+    notes: >
+      The authors keep the segmentation model on the "u7" branch, so it gets its own copy of the YOLOv7 code (repos/yolov7-u7)
+      and shares the YOLOv7 environment. The Inference page draws the masks.
+
+  yolov7-pose:
+    title: YOLOv7 pose
+    group: YOLO
+    line: yolov7
+    task: pose
+    year: 2022
+    released: "2022-07"
+    backend: repo
+    env: yolov7
+    name: "yolov7{size}-pose"
+    sizes: [-w6]
+    repo: {url: "https://github.com/WongKinYiu/yolov7.git", ref: main, dir: yolov7}
+    weights: "yolov7-w6-pose.pt"
+    weights_url: "https://github.com/WongKinYiu/yolov7/releases/download/v0.1/yolov7-w6-pose.pt"
+    pip_extra: ["torch<2.6", "torchvision<0.21", "numpy<1.24", "setuptools<81"]
+    check_imports: ["models.experimental", "utils.general", "utils.datasets"]
+    python_max: "3.10"
+    notes: >
+      17 body keypoints, trained at 960 px: set the image size to 960 on the Inference page for the best result. Uses the
+      YOLOv7 code and environment.
+
+  # ------------------------------------------------------------------ two-stage and SSD detectors (torchvision)
+  # The models of torchvision (official COCO weights, downloaded on first use into <weights>/torchvision). AllYolo
+  # trains and validates them on YOLO-format datasets with the same metrics as the YOLO families. Image size sets the
+  # long side of the pictures (the COCO weights were made at 800-1333 px: 1024 or more gives their full accuracy);
+  # SSD300, SSDlite320 and the 320 Faster R-CNN keep their own fixed size.
+  rcnn:
+    title: R-CNN
+    group: Two-stage (R-CNN)
+    year: 2014
+    released: "2013-11"
+    status: planned
+    note: >-
+      The first R-CNN (Girshick et al., CVPR 2014) runs a CNN on each of ~2000 cropped proposals and classifies them with
+      SVMs: about a minute per picture. Fast R-CNN below is the same idea made trainable end to end; use it instead.
+    name: "rcnn{size}"
+    sizes: ["-alexnet"]
+
+  fast-rcnn:
+    title: Fast R-CNN
+    group: Two-stage (R-CNN)
+    year: 2015
+    released: "2015-04"
+    backend: torchvision
+    env: fast-rcnn
+    name: "fast-rcnn{size}"
+    sizes: ["-vgg16"]
+    arch: fast_rcnn_vgg16
+    notes: >
+      Girshick, ICCV 2015: VGG16 features, RoI pooling on Selective Search proposals (fast mode, up to 2000 per picture),
+      the VGG fully connected layers, a class and a box layer. There are no ready-made weights: train it on the Train page
+      (it starts from the ImageNet VGG16). Proposals are computed once per picture and cached; on the Inference page they are
+      computed for every frame (about a second per frame).
+
+  faster-rcnn:
+    title: Faster R-CNN
+    group: Two-stage (R-CNN)
+    year: 2015
+    released: "2015-06"
+    backend: torchvision
+    env: torchvision
+    name: "faster-rcnn-{size}"
+    sizes: [r50, r50-v2, mnv3, mnv3-320]
+    size_overrides:
+      r50: {arch: fasterrcnn_resnet50_fpn}
+      r50-v2: {arch: fasterrcnn_resnet50_fpn_v2}
+      mnv3: {arch: fasterrcnn_mobilenet_v3_large_fpn}
+      mnv3-320: {arch: fasterrcnn_mobilenet_v3_large_320_fpn}
+    notes: >
+      Ren et al., NeurIPS 2015, as implemented in torchvision with an FPN. r50: ResNet-50 (COCO 37.0 box mAP), r50-v2:
+      the improved 2021 recipe (46.7), mnv3: MobileNetV3-Large (32.8), mnv3-320: the same at 320 px (22.8).
+
+  ssd:
+    title: SSD
+    group: One-stage
+    year: 2016
+    released: "2015-12"
+    backend: torchvision
+    env: torchvision
+    name: "ssd{size}"
+    sizes: [300-vgg16, lite320-mnv3]
+    size_overrides:
+      300-vgg16: {arch: ssd300_vgg16}
+      lite320-mnv3: {arch: ssdlite320_mobilenet_v3_large}
+    notes: >
+      Liu et al., ECCV 2016. ssd300-vgg16: the original SSD300 with VGG16 (COCO 25.1 box mAP); ssdlite320-mnv3: SSDlite
+      with MobileNetV3-Large (21.3). Both work at their own fixed size (300 / 320 px).
+
+  mask-rcnn:
+    title: Mask R-CNN
+    group: Two-stage (R-CNN)
+    task: segment
+    year: 2017
+    released: "2017-03"
+    backend: torchvision
+    env: torchvision
+    name: "mask-rcnn-{size}"
+    sizes: [r50, r50-v2]
+    size_overrides:
+      r50: {arch: maskrcnn_resnet50_fpn}
+      r50-v2: {arch: maskrcnn_resnet50_fpn_v2}
+    notes: >
+      He et al., ICCV 2017: Faster R-CNN with a mask branch. r50: COCO 37.9 box / 34.6 mask mAP, r50-v2: 47.4 / 41.8.
+      Training needs segmentation labels (polygons); box-only labels train masks shaped like the boxes.
+
+  keypoint-rcnn:
+    title: Keypoint R-CNN
+    group: Two-stage (R-CNN)
+    task: pose
+    year: 2017
+    released: "2017-03"
+    backend: torchvision
+    env: torchvision
+    name: "keypoint-rcnn-{size}"
+    sizes: [r50]
+    size_overrides:
+      r50: {arch: keypointrcnn_resnet50_fpn}
+    notes: >
+      The keypoint branch of Mask R-CNN (He et al., 2017): people and their 17 body keypoints (COCO 65.0 keypoint mAP).
+      Training needs a keypoint dataset (kpt_shape in data.yaml).
+
+  retinanet:
+    title: RetinaNet
+    group: One-stage
+    year: 2017
+    released: "2017-08"
+    backend: torchvision
+    env: torchvision
+    name: "retinanet-{size}"
+    sizes: [r50, r50-v2]
+    size_overrides:
+      r50: {arch: retinanet_resnet50_fpn}
+      r50-v2: {arch: retinanet_resnet50_fpn_v2}
+    notes: >
+      Lin et al., ICCV 2017: one-stage detector with the focal loss. r50: COCO 36.4 box mAP, r50-v2: 41.5.
+
+  fcos:
+    title: FCOS
+    group: One-stage
+    year: 2019
+    released: "2019-04"
+    backend: torchvision
+    env: torchvision
+    name: "fcos-{size}"
+    sizes: [r50]
+    size_overrides:
+      r50: {arch: fcos_resnet50_fpn}
+    notes: >
+      Tian et al., ICCV 2019: anchor-free one-stage detector (COCO 39.2 box mAP).
+
+  # ------------------------------------------------------------------ image classification (torchvision, ImageNet weights)
+  # The class of the whole picture (top 5 on the Inference page). Train and validate on folder-per-class datasets
+  # (<dataset>/train/<class>/*.jpg, val/ or test/). Official ImageNet-1k weights, downloaded by torchvision.
+  alexnet:
+    title: AlexNet
+    task: classify
+    group: Classic CNNs
+    year: 2012
+    released: 2012-09
+    backend: torchvision
+    env: torchvision
+    name: alexnet
+    sizes:
+    - ''
+    imgsz: 224
+    size_overrides:
+      ? ''
+      : arch: alexnet
+    notes: 'Krizhevsky, Sutskever and Hinton, NeurIPS 2012: the network that started deep learning for vision (ImageNet 2012 winner).'
+  vgg:
+    title: VGG
+    task: classify
+    group: Classic CNNs
+    year: 2014
+    released: 2014-09
+    backend: torchvision
+    env: torchvision
+    name: vgg{size}
+    sizes:
+    - '11'
+    - '13'
+    - '16'
+    - '19'
+    - 11-bn
+    - 13-bn
+    - 16-bn
+    - 19-bn
+    imgsz: 224
+    size_overrides:
+      '11':
+        arch: vgg11
+      '13':
+        arch: vgg13
+      '16':
+        arch: vgg16
+      '19':
+        arch: vgg19
+      11-bn:
+        arch: vgg11_bn
+      13-bn:
+        arch: vgg13_bn
+      16-bn:
+        arch: vgg16_bn
+      19-bn:
+        arch: vgg19_bn
+    notes: 'Simonyan and Zisserman, ICLR 2015: deep stacks of 3x3 convolutions. -bn: with batch normalization (later torchvision weights, more accurate).'
+  googlenet:
+    title: GoogLeNet
+    task: classify
+    group: Classic CNNs
+    year: 2014
+    released: 2014-09
+    backend: torchvision
+    env: torchvision
+    name: googlenet
+    sizes:
+    - ''
+    imgsz: 224
+    size_overrides:
+      ? ''
+      : arch: googlenet
+    notes: 'Szegedy et al. (Google), CVPR 2015: Inception v1, ImageNet 2014 winner, with auxiliary classifiers during training.'
+  inception-v3:
+    title: Inception v3
+    task: classify
+    group: Classic CNNs
+    year: 2015
+    released: 2015-12
+    backend: torchvision
+    env: torchvision
+    name: inception-v3
+    sizes:
+    - ''
+    imgsz: 224
+    size_overrides:
+      ? ''
+      : arch: inception_v3
+    notes: 'Szegedy et al. (Google), CVPR 2016: factorised Inception modules; works at 299 px.'
+  resnet:
+    title: ResNet
+    task: classify
+    group: Classic CNNs
+    year: 2015
+    released: 2015-12
+    backend: torchvision
+    env: torchvision
+    name: resnet{size}
+    sizes:
+    - '18'
+    - '34'
+    - '50'
+    - '101'
+    - '152'
+    imgsz: 224
+    size_overrides:
+      '18':
+        arch: resnet18
+      '34':
+        arch: resnet34
+      '50':
+        arch: resnet50
+      '101':
+        arch: resnet101
+      '152':
+        arch: resnet152
+    notes: 'He et al., CVPR 2016: residual connections (ImageNet 2015 winner). 50/101/152 use torchvision''s improved 2021 weights.'
+  densenet:
+    title: DenseNet
+    task: classify
+    group: Classic CNNs
+    year: 2016
+    released: 2016-08
+    backend: torchvision
+    env: torchvision
+    name: densenet{size}
+    sizes:
+    - '121'
+    - '161'
+    - '169'
+    - '201'
+    imgsz: 224
+    size_overrides:
+      '121':
+        arch: densenet121
+      '161':
+        arch: densenet161
+      '169':
+        arch: densenet169
+      '201':
+        arch: densenet201
+    notes: 'Huang et al., CVPR 2017: every layer sees the features of all earlier layers.'
+  mobilenet-v2:
+    title: MobileNet v2
+    task: classify
+    group: Efficient CNNs
+    year: 2018
+    released: 2018-01
+    backend: torchvision
+    env: torchvision
+    name: mobilenet-v2
+    sizes:
+    - ''
+    imgsz: 224
+    size_overrides:
+      ? ''
+      : arch: mobilenet_v2
+    notes: 'Sandler et al. (Google), CVPR 2018: inverted residuals for phones.'
+  mobilenet-v3:
+    title: MobileNet v3
+    task: classify
+    group: Efficient CNNs
+    year: 2019
+    released: 2019-05
+    backend: torchvision
+    env: torchvision
+    name: mobilenet-v3-{size}
+    sizes:
+    - small
+    - large
+    imgsz: 224
+    size_overrides:
+      small:
+        arch: mobilenet_v3_small
+      large:
+        arch: mobilenet_v3_large
+    notes: 'Howard et al. (Google), ICCV 2019: found by architecture search, with squeeze-and-excitation and hard-swish.'
+  efficientnet:
+    title: EfficientNet
+    task: classify
+    group: Efficient CNNs
+    year: 2019
+    released: 2019-05
+    backend: torchvision
+    env: torchvision
+    name: efficientnet-{size}
+    sizes:
+    - b0
+    - b1
+    - b2
+    - b3
+    - b4
+    - b5
+    - b6
+    - b7
+    imgsz: 224
+    size_overrides:
+      b0:
+        arch: efficientnet_b0
+      b1:
+        arch: efficientnet_b1
+      b2:
+        arch: efficientnet_b2
+      b3:
+        arch: efficientnet_b3
+      b4:
+        arch: efficientnet_b4
+      b5:
+        arch: efficientnet_b5
+      b6:
+        arch: efficientnet_b6
+      b7:
+        arch: efficientnet_b7
+    notes: 'Tan and Le (Google), ICML 2019: depth, width and resolution scaled together; b0 at 224 px up to b7 at 600 px.'
+  regnet:
+    title: RegNet
+    task: classify
+    group: Efficient CNNs
+    year: 2020
+    released: 2020-03
+    backend: torchvision
+    env: torchvision
+    name: regnet-{size}
+    sizes:
+    - y-400mf
+    - y-800mf
+    - y-1.6gf
+    - y-3.2gf
+    - y-8gf
+    - y-16gf
+    - y-32gf
+    imgsz: 224
+    size_overrides:
+      y-400mf:
+        arch: regnet_y_400mf
+      y-800mf:
+        arch: regnet_y_800mf
+      y-1.6gf:
+        arch: regnet_y_1_6gf
+      y-3.2gf:
+        arch: regnet_y_3_2gf
+      y-8gf:
+        arch: regnet_y_8gf
+      y-16gf:
+        arch: regnet_y_16gf
+      y-32gf:
+        arch: regnet_y_32gf
+    notes: 'Radosavovic et al. (Facebook AI), CVPR 2020: a designed family of networks; the name gives the compute (400 MFLOPs ... 32 GFLOPs).'
+  vit:
+    title: ViT
+    task: classify
+    group: Vision transformers
+    year: 2020
+    released: 2020-10
+    backend: torchvision
+    env: torchvision
+    name: vit-{size}
+    sizes:
+    - b16
+    - b32
+    - l16
+    - l32
+    - h14
+    imgsz: 224
+    size_overrides:
+      b16:
+        arch: vit_b_16
+      b32:
+        arch: vit_b_32
+      l16:
+        arch: vit_l_16
+      l32:
+        arch: vit_l_32
+      h14:
+        arch: vit_h_14
+    notes: 'Dosovitskiy et al. (Google), ICLR 2021: a transformer on 16x16 (or 32, 14) pixel patches. h14 uses Facebook''s SWAG weights at 518 px (2.4 GB).'
+  swin:
+    title: Swin Transformer
+    task: classify
+    group: Vision transformers
+    year: 2021
+    released: 2021-03
+    backend: torchvision
+    env: torchvision
+    name: swin-{size}
+    sizes:
+    - t
+    - s
+    - b
+    - v2-t
+    - v2-s
+    - v2-b
+    imgsz: 224
+    size_overrides:
+      t:
+        arch: swin_t
+      s:
+        arch: swin_s
+      b:
+        arch: swin_b
+      v2-t:
+        arch: swin_v2_t
+      v2-s:
+        arch: swin_v2_s
+      v2-b:
+        arch: swin_v2_b
+    notes: 'Liu et al. (Microsoft), ICCV 2021: a transformer with shifted windows; v2 (CVPR 2022) at 256 px.'
+  efficientnet-v2:
+    title: EfficientNetV2
+    task: classify
+    group: Efficient CNNs
+    year: 2021
+    released: 2021-04
+    backend: torchvision
+    env: torchvision
+    name: efficientnet-v2-{size}
+    sizes:
+    - s
+    - m
+    - l
+    imgsz: 224
+    size_overrides:
+      s:
+        arch: efficientnet_v2_s
+      m:
+        arch: efficientnet_v2_m
+      l:
+        arch: efficientnet_v2_l
+    notes: 'Tan and Le (Google), ICML 2021: faster to train than EfficientNet, at 384-480 px.'
+  convnext:
+    title: ConvNeXt
+    task: classify
+    group: Efficient CNNs
+    year: 2022
+    released: 2022-01
+    backend: torchvision
+    env: torchvision
+    name: convnext-{size}
+    sizes:
+    - tiny
+    - small
+    - base
+    - large
+    imgsz: 224
+    size_overrides:
+      tiny:
+        arch: convnext_tiny
+      small:
+        arch: convnext_small
+      base:
+        arch: convnext_base
+      large:
+        arch: convnext_large
+    notes: 'Liu et al. (Facebook AI), CVPR 2022: a plain CNN modernised with transformer design choices.'
+
+  yolov8-cls:
+    title: YOLOv8 classification
+    group: YOLO
+    task: classify
+    line: yolov8
+    year: 2023
+    released: "2023-01"
+    backend: ultralytics
+    env: ultralytics
+    imgsz: 224
+    name: "yolov8{size}-cls"
+    sizes: [n, s, m, l, x]
+    weights: "yolov8{size}-cls.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8{size}-cls.pt"
+    cfg: "yolov8{size}-cls.yaml"
+
+  yolo11-cls:
+    title: YOLO11 classification
+    group: YOLO
+    task: classify
+    line: yolo11
+    year: 2024
+    released: "2024-09"
+    backend: ultralytics
+    env: ultralytics
+    imgsz: 224
+    name: "yolo11{size}-cls"
+    aliases: ["yolov11{size}-cls"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo11{size}-cls.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11{size}-cls.pt"
+    cfg: "yolo11{size}-cls.yaml"
+
+  yolo26-cls:
+    title: YOLO26 classification
+    group: YOLO
+    task: classify
+    line: yolo26
+    year: 2025
+    released: "2025-09"
+    backend: ultralytics
+    env: ultralytics-latest
+    imgsz: 224
+    name: "yolo26{size}-cls"
+    aliases: ["yolov26{size}-cls"]
+    sizes: [n, s, m, l, x]
+    weights: "yolo26{size}-cls.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26{size}-cls.pt"
+    cfg: "yolo26{size}-cls.yaml"
+
+  yolo27:
+    title: YOLO27
+    group: YOLO
+    year: 2026
+    released: "2026-12"
+    status: planned
+    note: "Announced by Ultralytics but not released yet: no weights and no package support. It will appear here as soon as it ships."
+    name: "yolo27{size}"
+    sizes: [n, s, m, l]
+
+  yolonas:
+    title: YOLO-NAS
+    group: YOLO
+    year: 2023
+    released: "2023-05"
+    backend: ultralytics
+    env: yolonas
+    arch: nas
+    train: false
+    name: "yolo_nas_{size}"
+    aliases: ["yolo-nas-{size}", "yolonas-{size}"]
+    sizes: [s, m, l]
+    weights: "yolo_nas_{size}.pt"
+    weights_url: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo_nas_{size}.pt"
+    # super-gradients 3.7.1 (the last release; Deci's own weight servers are gone) needs NumPy 1.23, so Python 3.10
+    python_max: "3.10"
+    env_pip: ["ultralytics", "super-gradients==3.7.1", "setuptools<81"]
+    check_imports: [super_gradients, ultralytics.models.nas]
+    notes: >
+      Deci AI, 2023: found by neural architecture search, with quantization-friendly blocks. Runs through Ultralytics'
+      NAS class with the super-gradients package, in its own Python 3.10 environment; the COCO weights come from
+      Ultralytics (Deci's servers are offline). Inference and validation only: Ultralytics does not train YOLO-NAS. The
+      pretrained weights are for non-commercial research use (Deci's YOLO-NAS licence).
