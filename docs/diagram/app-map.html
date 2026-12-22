@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- Source of docs/images/app-map.png. Render: python docs/diagram/render.py -->
+<html><head><meta charset="utf-8"><title>AllYolo map</title>
+<style>
+@font-face { font-family: 'Grotesk'; src: url(schibsted-grotesk-latin-wght-normal.woff2) format('woff2'); font-weight: 400 900; }
+@font-face { font-family: 'Shoulders'; src: url(big-shoulders-display-latin-800-normal.woff2) format('woff2'); font-weight: 800; }
+:root { --bg: #0d131a; --panel: #141c25; --card: #1a242f; --line: #2a3644; --ink: #e9eef3; --ink2: #a9b5c2; --ink3: #75838f; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: 'Grotesk', sans-serif; width: 1600px; padding: 44px 48px 40px; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 26px; }
+.brand { display: flex; align-items: center; gap: 16px; }
+.mark { width: 46px; height: 46px; position: relative; }
+.mark i { position: absolute; width: 14px; height: 14px; border-color: #ff5a4e; border-style: solid; }
+.mark i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; }
+.mark i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; }
+.mark i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; }
+.mark i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; }
+.mark b { position: absolute; inset: 15px; background: #ff5a4e; border-radius: 3px; }
+h1 { font-family: 'Shoulders'; font-size: 64px; line-height: 0.9; letter-spacing: 0.5px; }
+.sub { font-size: 21px; color: var(--ink2); margin-top: 6px; }
+.ways { display: flex; gap: 12px; }
+.way { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; min-width: 300px; }
+.way b { display: block; font-size: 17px; }
+.way code { font-family: 'DejaVu Sans Mono', monospace; font-size: 13.5px; color: #9fb3ff; }
+.way span { display: block; font-size: 14px; color: var(--ink2); margin-top: 3px; }
+
+.flow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; position: relative; }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 16px; position: relative; border-top: 5px solid var(--c); }
+.stage:not(:last-child)::after { content: ''; position: absolute; right: -14px; top: 34px; width: 14px; height: 14px; background: var(--c);
+  clip-path: polygon(0 0, 100% 50%, 0 100%); z-index: 2; }
+.n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #0d131a; font-weight: 800; font-size: 14px; }
+.stage h2 { font-size: 23px; font-weight: 750; margin: 10px 0 6px; }
+.pages { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.pages span { font-size: 12.5px; font-weight: 650; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); }
+ul { list-style: none; padding: 0; display: grid; gap: 7px; }
+li { font-size: 14.2px; line-height: 1.3; color: var(--ink); padding-left: 14px; position: relative; }
+li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 2px; background: var(--c); }
+li small { display: block; color: var(--ink3); font-size: 12.5px; }
+
+.band { display: grid; grid-template-columns: 1.55fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.box h3 { font-size: 18px; font-weight: 750; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.box h3 i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.box p { font-size: 14.2px; color: var(--ink2); line-height: 1.4; }
+.steps { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; margin-top: 10px; }
+.steps span { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; font-size: 13px; white-space: nowrap; font-weight: 600; }
+.steps em { color: var(--c); font-style: normal; font-weight: 800; }
+
+.zoo { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.zoo-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+.zoo-head b { font-size: 20px; }
+.zoo-head span { color: var(--ink2); font-size: 14.5px; }
+.groups { display: grid; grid-template-columns: 1.15fr 1.3fr 1.15fr 1fr 1.25fr; gap: 12px; }
+.g { background: var(--card); border-radius: 10px; padding: 11px 12px; border-left: 4px solid var(--c); }
+.g b { font-size: 14.5px; display: block; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { font-size: 12.5px; padding: 2px 7px; border-radius: 6px; background: #0f161e; color: var(--ink2); border: 1px solid var(--line); }
+.foot { margin-top: 14px; display: flex; gap: 22px; color: var(--ink3); font-size: 13.5px; }
+.foot b { color: var(--ink2); font-weight: 650; }
+</style></head><body>
+<div class="top">
+  <div>
+    <div class="brand"><div class="mark"><i></i><i></i><i></i><i></i><b></b></div><h1>AllYolo 2.0</h1></div>
+    <p class="sub">From a folder of pictures to a deployed detector, in one app: every YOLO and its rivals, side by side.</p>
+  </div>
+  <div class="ways">
+    <div class="way"><b>Web app</b><code>allyolo serve</code><span>12 pages in the browser, live controls</span></div>
+    <div class="way"><b>Command line</b><code>allyolo train | val | predict …</code><span>the same runs, scriptable, paper tables</span></div>
+  </div>
+</div>
+
+<div class="flow">
+  <div class="stage" style="--c:#4cc9f0"><span class="n">1</span><h2>Data</h2>
+    <div class="pages"><span>Datasets</span></div>
+    <ul>
+      <li>Benchmark sets in one click<small>COCO, VOC, ImageNet, VisDrone, SKU-110K …</small></li>
+      <li>Open Images: only your classes</li>
+      <li>Roboflow and pictures from the web</li>
+      <li>Health and leakage check<small>near-copies across splits (dHash)</small></li>
+      <li>Rename, merge, resplit, export</li>
+    </ul></div>
+  <div class="stage" style="--c:#f4a261"><span class="n">2</span><h2>Label</h2>
+    <div class="pages"><span>Manual label</span><span>Auto-label</span></div>
+    <ul>
+      <li>Draw boxes with the keyboard</li>
+      <li>Model suggestions to accept</li>
+      <li>Zero-shot labels from words<small>LLMDet, Grounding DINO, YOLOE, SAM 3</small></li>
+      <li>Compare and combine models</li>
+      <li>Find missing or wrong labels</li>
+    </ul></div>
+  <div class="stage" style="--c:#7b8cff"><span class="n">3</span><h2>Train</h2>
+    <div class="pages"><span>Train</span></div>
+    <ul>
+      <li>Any family, boxes, masks, pose or classes</li>
+      <li>Pretrained, scratch or fine-tune</li>
+      <li>Live epochs, charts and files</li>
+      <li>Import models trained elsewhere</li>
+      <li>200-picture quick versions</li>
+    </ul></div>
+  <div class="stage" style="--c:#c77dff"><span class="n">4</span><h2>Evaluate</h2>
+    <div class="pages"><span>Benchmark</span><span>CLI</span></div>
+    <ul>
+      <li>mAP next to the published figure</li>
+      <li>Split-safe test runs<small>data.yaml never edited</small></li>
+      <li>COCO class matching on VOC …</li>
+      <li>Tables in Markdown, CSV, LaTeX</li>
+    </ul></div>
+  <div class="stage" style="--c:#2ec4b6"><span class="n">5</span><h2>Run</h2>
+    <div class="pages"><span>Inference</span><span>Utilities</span></div>
+    <ul>
+      <li>Video, folder, webcam, stream</li>
+      <li>Sliders that act while it runs</li>
+      <li>SORT and ByteTrack tracking</li>
+      <li>Small objects with tiles (SAHI)</li>
+      <li>Every run saved for replay</li>
+    </ul></div>
+  <div class="stage" style="--c:#ff6b6b"><span class="n">6</span><h2>Analyse</h2>
+    <div class="pages"><span>Compare</span><span>Small objects</span></div>
+    <ul>
+      <li>Two models live, side by side</li>
+      <li>Report: where they disagree</li>
+      <li>Small-object recall by size</li>
+      <li>33 papers on small objects<small>methods ranked, with drawings</small></li>
+    </ul></div>
+  <div class="stage" style="--c:#ffd166"><span class="n">7</span><h2>Deploy</h2>
+    <div class="pages"><span>Convert</span></div>
+    <ul>
+      <li>ONNX and TensorRT</li>
+      <li>Speed test of each format</li>
+      <li>Converted files run on the Inference page</li>
+    </ul></div>
+</div>
+
+<div class="band">
+  <div class="box" style="--c:#ff5a4e"><h3><i></i>Unattended luggage <span style="color:var(--ink3);font-weight:500;font-size:14px">Luggage page, from our paper</span></h3>
+    <div class="steps"><span>Detect bags and people</span><em>›</em><span>Track with re-ID</span><em>›</em><span>Elect the owner</span><em>›</em><span>Alarm after N seconds</span></div>
+    <p style="margin-top:10px">Annotated video, a table of alarms, and the same video with SORT or ByteTrack for comparison.</p></div>
+  <div class="box" style="--c:#9fb3ff"><h3><i></i>Models</h3>
+    <p>One <b style="color:var(--ink)">Install</b> button per family: the authors’ code, its own Python environment, PyTorch and the weights. A YOLOv7 pin never breaks YOLOv12.</p></div>
+  <div class="box" style="--c:#8bd17c"><h3><i></i>Guide</h3>
+    <p>How the models differ, in plain words: one or two stages, anchors or not, what each setting changes, and which model fits which job.</p></div>
+</div>
+
+<div class="zoo">
+  <div class="zoo-head"><b>220+ models in 60 families</b><span>all detection models give the 80 COCO classes with the same ids, so every model can be compared with every other</span></div>
+  <div class="groups">
+    <div class="g" style="--c:#7b8cff"><b>YOLO</b><div class="chips"><span>v2 to v4</span><span>v5</span><span>v6</span><span>v7</span><span>v8</span><span>v9 / GELAN</span><span>v10</span><span>11</span><span>12</span><span>26</span><span>NAS</span><span>seg</span><span>pose</span></div></div>
+    <div class="g" style="--c:#c77dff"><b>Detection transformers</b><div class="chips"><span>RT-DETR</span><span>RT-DETRv2</span><span>D-FINE</span><span>DETR</span><span>Deformable DETR</span><span>Conditional DETR</span><span>YOLOS</span></div></div>
+    <div class="g" style="--c:#4cc9f0"><b>One and two stages</b><div class="chips"><span>Fast / Faster R-CNN</span><span>Mask R-CNN</span><span>Keypoint R-CNN</span><span>SSD</span><span>RetinaNet</span><span>FCOS</span></div></div>
+    <div class="g" style="--c:#2ec4b6"><b>Classifiers</b><div class="chips"><span>ResNet</span><span>EfficientNet</span><span>ConvNeXt</span><span>ViT</span><span>Swin</span><span>YOLO-cls</span></div></div>
+    <div class="g" style="--c:#f4a261"><b>Zero-shot</b><div class="chips"><span>LLMDet</span><span>Grounding DINO</span><span>YOLOE</span><span>YOLO-World</span><span>OWLv2</span><span>SAM 3</span></div></div>
+  </div>
+</div>
+<div class="foot"><span><b>Every run</b> manifest.json, metrics.json, preds.jsonl: one format for every model</span><span><b>Local only</b> binds to 127.0.0.1</span><span><b>Python</b> FastAPI, PyTorch · <b>Browser</b> React</span></div>
+</body></html>
