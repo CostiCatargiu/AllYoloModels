@@ -104,7 +104,8 @@ def plan_install(cfg):
     if not shutil.which("git"):
         raise AutoError("git is not installed on this computer, and one of the packages is fetched with it (sudo apt install git).")
     venv = Path(cfg.envs_dir) / ENV
-    py = str(venv / "bin" / "python")
+    from allyolo.config import venv_bin
+    py = str(venv_bin(venv))
     idx = ENVS.torch_index_for_driver()
     torch = [py, "-m", "pip", "install", "torch", "torchvision"] + (["--index-url", idx] if idx else [])
     steps = [

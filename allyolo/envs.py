@@ -1,5 +1,6 @@
 """Python environments per backend: `allyolo doctor` (check) and `allyolo setup` (create)."""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -7,6 +8,7 @@ from pathlib import Path
 
 from allyolo import console as C
 from allyolo.backends.base import run_process, show_command
+from allyolo.config import venv_bin
 from allyolo.runs import git_commit
 
 PROBE = r"""
@@ -224,7 +226,7 @@ def build_steps(cfg, catalog, env_name, python=None, torch_index=None, ultralyti
     if family and catalog.families.get(family, {}).get("backend") == "repo":
         repo_f = catalog.families[family]
     venv = cfg.envs_dir / env_name
-    py = venv / "bin" / "python"
+    py = venv_bin(venv)
     steps = []
     if repo_f:
         rd = cfg.repos_dir / repo_f["repo"]["dir"]
@@ -242,16 +244,18 @@ def build_steps(cfg, catalog, env_name, python=None, torch_index=None, ultralyti
             cmds = []
             if not uv:
                 tools = cfg.envs_dir / "_tools"
-                uv = str(tools / "bin" / "uv")
+                uv = str(venv_bin(tools, "uv"))
                 if not Path(uv).exists():
-                    cmds += [([python or sys.executable, "-m", "venv", str(tools)], None), ([str(tools / "bin" / "python"), "-m", "pip", "install", "uv"], None)]
+                    cmds += [([python or sys.executable, "-m", "venv", str(tools)], None), ([str(venv_bin(tools)), "-m", "pip", "install", "uv"], None)]
             cmds.append(([uv, "venv", "--seed", "--python", need_py, str(venv)], None))
             steps.append({"key": "venv", "title": f"Create the environment (Python {need_py})", "cmds": cmds})
         else:
             steps.append({"key": "venv", "title": "Create the environment", "cmds": [([python or sys.executable, "-m", "venv", str(venv)], None)]})
     steps.append({"key": "pip", "title": "Update pip", "cmds": [([str(py), "-m", "pip", "install", "-U", "pip", "wheel"], None)]})
-    if not torch_index and any(f.get("env_pip") for f in fams):
-        torch_index = torch_index_for_driver()   # a build the NVIDIA driver can run (the newest PyTorch may need a newer driver)
+    if not torch_index and (any(f.get("env_pip") for f in fams) or os.name == "nt"):
+        # a build the NVIDIA driver can run (the newest PyTorch may need a newer driver). On Windows always: there the
+        # PyTorch of PyPI has no CUDA at all
+        torch_index = torch_index_for_driver()
     if torch_index:
         pins = sorted({x for f in fams for x in (f.get("pip_extra") or []) if x.startswith("torch")}) or ["torch", "torchvision"]
         steps.append({"key": "torch", "title": "Install PyTorch (CUDA build)", "cmds": [([str(py), "-m", "pip", "install", *pins, "--index-url", torch_index], None)]})
@@ -272,7 +276,7 @@ def build_steps(cfg, catalog, env_name, python=None, torch_index=None, ultralyti
 def setup(cfg, catalog, env_name, python=None, yes=False, torch_index=None, ultralytics_spec="ultralytics"):
     use = env_usage(catalog)
     fams = [catalog.families[f] for f in use.get(env_name, [])]
-    py = cfg.envs_dir / env_name / "bin" / "python"
+    py = venv_bin(cfg.envs_dir / env_name)
     steps = [(st["title"], cmd, cwd) for st in build_steps(cfg, catalog, env_name, python, torch_index, ultralytics_spec) for cmd, cwd in st["cmds"]]
     C.rule(f"setup {env_name}  ({', '.join(f['title'] for f in fams)})")
     for i, (title, cmd, cwd) in enumerate(steps, 1):

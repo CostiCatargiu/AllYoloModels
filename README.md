@@ -55,11 +55,47 @@ the same options and the same result files for every model.
 
 ## Quick start
 
+**Linux**
+
 ```bash
 git clone https://github.com/CostiCatargiu/AllYoloModels.git && cd AllYoloModels
-pip install -e ".[web,pretty]"     # the `allyolo` command and the web app (needs only pyyaml, FastAPI, uvicorn)
-allyolo serve                      # opens http://127.0.0.1:8000
+./install.sh          # checks Python, git, ffmpeg and the GPU, builds .venv, offers the Ultralytics models
+./start.sh            # opens http://127.0.0.1:8000
 ```
+
+**Windows 10 / 11**: download the repository (*Code → Download ZIP*, or `git clone`), then double-click
+**`install.bat`**. It offers to install the missing programs (Python, Git, FFmpeg) with winget, builds `.venv`, writes
+`start.bat` and a desktop shortcut. Start AllYolo with the shortcut or `start.bat`.
+
+<details>
+<summary>Installer options, and installing by hand</summary>
+
+| Linux | Windows | What it does |
+|---|---|---|
+| `./install.sh --yes` | `install.bat -Yes` | no questions: the web app and the Ultralytics models |
+| `./install.sh --no-models` | `install.bat -NoModels` | only the web app; install model families later on the Models page |
+| `./install.sh --system` | `install.bat -Programs` | also install missing programs (apt on Linux, winget on Windows) |
+| `./install.sh --desktop` | `install.bat -Shortcut` | a menu entry (Linux) or a desktop shortcut (Windows) |
+
+Both installers only touch this folder (`.venv/`, `start.sh` / `start.bat`, and `envs/` for the models), so
+running them again is safe. By hand, in any Python 3.8+ environment:
+
+```bash
+pip install -e ".[web,pretty]" opencv-python-headless   # the `allyolo` command and the web app
+allyolo serve
+```
+
+What a computer needs: Python 3.8 or newer (3.10+ for the zero-shot models), git (the YOLOv5, YOLOv7 and YOLOv9 code
+is cloned), an NVIDIA driver for the GPU, and optionally ffmpeg (Utilities page). Each model family then gets its own
+environment from the Models page, with a PyTorch build the driver can run.
+
+**Windows support is new.** AllYolo is developed and tested on Ubuntu; on Windows the installer, the web app and the
+Ultralytics and torchvision models are expected to work, and some parts are Linux-only (restarting the server from the
+browser; TensorRT conversion needs NVIDIA's TensorRT for Windows). If something fails, the most reliable route on a
+Windows PC is WSL 2 (`wsl --install`, then `./install.sh` inside Ubuntu; the GPU works there with the normal Windows
+NVIDIA driver). Please report what breaks.
+
+</details>
 
 In the browser, open **Models** and press *Install* on a family: it builds that family's environment (code,
 PyTorch, weights). Then go to **Inference**, pick the model and a video, and press *Start*.
@@ -243,6 +279,8 @@ GFLOPs of each model (`allyolo/model_stats.yaml`, with its sources).
 `allyolo models` prints the live list. Spelling is forgiving: `yolov12x` = `yolo12x`, `yolov9c` = `yolov9-c`.
 
 ## Install
+
+The installers of the [quick start](#quick-start) do all of this. By hand:
 
 ```bash
 cd AllYoloModels

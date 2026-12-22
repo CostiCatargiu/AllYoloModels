@@ -89,6 +89,8 @@ def create_app(cfg, cat, dev_origins=()):
     async def server_restart():
         """Restart this web app with the code now on disk (same command, folder and terminal). Running sessions stop."""
         import subprocess
+        if not os.path.isdir("/proc"):
+            return {"ok": False, "error": "Restarting from the browser works on Linux only: stop allyolo serve (Ctrl+C) and start it again."}
         helper = Path(__file__).resolve().parent.parent / "runners" / "restart_server.py"
         subprocess.Popen([sys.executable, str(helper), str(os.getpid())], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

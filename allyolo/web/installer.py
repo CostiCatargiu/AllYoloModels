@@ -174,6 +174,16 @@ def find_pythons(cfg, limit=None):
     home = os.path.expanduser("~")
     cands += [(x, "uv") for x in glob.glob(home + "/.local/share/uv/python/*/bin/python3.*") if re.search(r"python3\.\d+$", x)]
     cands += [(x, "pyenv") for x in glob.glob(home + "/.pyenv/versions/*/bin/python3.*") if re.search(r"python3\.\d+$", x)]
+    if os.name == "nt":                          # Windows: the py launcher's list, python.org installs, uv and this project
+        try:
+            out = subprocess.run(["py", "-0p"], capture_output=True, text=True, timeout=10).stdout
+            cands += [(m, "this computer") for m in re.findall(r"([A-Za-z]:\\[^\r\n]*?python\.exe)", out)]
+        except (OSError, subprocess.SubprocessError):
+            pass
+        local = os.environ.get("LOCALAPPDATA", home + "\\AppData\\Local")
+        cands += [(x, "this computer") for x in glob.glob(local + "\\Programs\\Python\\Python3*\\python.exe")]
+        cands += [(x, "downloaded for this project") for x in glob.glob(str(cfg.root / "pythons" / "*" / "python.exe"))]
+        cands += [(x, "uv") for x in glob.glob(os.environ.get("APPDATA", "") + "\\uv\\python\\*\\python.exe")]
     seen, out = set(), []
     for path, src in cands:
         real = os.path.realpath(path)
@@ -651,8 +661,11 @@ class Installer:
         p = inst.proc
         if p and p.returncode is None:
             try:
-                os.killpg(p.pid, signal.SIGTERM)
-            except (ProcessLookupError, PermissionError, OSError):
+                if os.name == "nt":                   # no process groups: end the tree with taskkill
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, timeout=15)
+                else:
+                    os.killpg(p.pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError, OSError, subprocess.SubprocessError):
                 with_suppress_kill(p)
 
     async def _run(self, inst):
@@ -782,13 +795,15 @@ class Installer:
         ver = st["version"]
         root = self.cfg.root
         tools = root / "tools" / "uv"
-        uv = shutil.which("uv") or (str(tools / "bin" / "uv") if (tools / "bin" / "uv").exists() else None)
+        # pip --target puts the program in bin/ (on Windows bin\\uv.exe or Scripts\\uv.exe, by pip version)
+        found = lambda: next((str(c) for c in (tools / "bin" / "uv", tools / "bin" / "uv.exe", tools / "Scripts" / "uv.exe") if c.is_file()), None)  # noqa: E731
+        uv = shutil.which("uv") or found()
         if not uv:
             inst.step("python", detail="Getting the downloader (uv)")
             await self._spawn(inst, [sys.executable, "-m", "pip", "install", "--target", str(tools), "uv"])
-            uv = str(tools / "bin" / "uv")
-            if not Path(uv).exists():
-                raise RuntimeError("uv was installed but its program was not found at " + uv)
+            uv = found()
+            if not uv:
+                raise RuntimeError("uv was installed but its program was not found in " + str(tools))
         env = {"UV_PYTHON_INSTALL_DIR": str(root / "pythons"), "UV_PYTHON_INSTALL_BIN": "0", "UV_PYTHON_PREFERENCE": "managed"}
 
         def on_line(line):

@@ -9,19 +9,18 @@ description = "One interface to train, evaluate, run and compare YOLO-family obj
 readme = "README.md"
 requires-python = ">=3.8"
 authors = [{ name = "Constantin Catargiu" }]
-license = { text = "MIT" }
 dependencies = ["pyyaml>=5.4"]
 
 [project.optional-dependencies]
 pretty = ["rich>=12"]
-web = ["fastapi>=0.100", "uvicorn[standard]>=0.23"]
+web = ["fastapi>=0.100", "uvicorn[standard]>=0.23", "numpy", "pillow"]
 dev = ["pytest>=7", "rich>=12"]
 
 [project.scripts]
 allyolo = "allyolo.cli:main"
 
-[tool.setuptools]
-packages = ["allyolo", "allyolo.backends", "allyolo.runners", "allyolo.web"]
+[tool.setuptools.packages.find]
+include = ["allyolo*"]
 
 [tool.setuptools.package-data]
-allyolo = ["catalog.yaml", "model_stats.yaml", "web/static/*", "web/static/assets/*", "pipeline/*"]
+"*" = ["*.yaml", "*.json", "*.txt", "*.html", "*.js", "*.css", "*.woff", "*.woff2"]

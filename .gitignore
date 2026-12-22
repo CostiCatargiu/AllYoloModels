@@ -9,6 +9,12 @@ datasets/
 .allyolo/
 tools/uv/
 
+# The installers' environment and start scripts (made on each computer)
+.venv/
+start.sh
+start.bat
+.allyolo-restart
+
 # Local configuration (paths of this computer). Start from allyolo.example.yaml.
 allyolo.yaml
 

@@ -90,7 +90,8 @@ def browse(cfg, path=None, files=None):
     except PermissionError:
         pass
     parent = p.parent if inside(p.parent, rs) and p not in rs else None
-    return {"path": str(p), "parent": str(parent) if parent else None, "roots": [str(r) for r in rs], "entries": entries}
+    # forward slashes on Windows too (C:/Users/...): Python takes them, and the page splits paths on "/"
+    return {"path": p.as_posix(), "parent": parent.as_posix() if parent else None, "roots": [r.as_posix() for r in rs], "entries": entries}
 
 
 # ------------------------------------------------------------------------------------------ models / weights

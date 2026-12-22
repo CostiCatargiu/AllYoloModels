@@ -28,6 +28,15 @@ DEFAULTS = {
 }
 
 
+WINDOWS = os.name == "nt"
+
+
+def venv_bin(venv, name="python"):
+    """A program of a virtual environment: <venv>/bin/<name> on Linux and macOS, <venv>\\Scripts\\<name>.exe on Windows."""
+    venv = Path(venv)
+    return venv / "Scripts" / (name + ".exe") if WINDOWS else venv / "bin" / name
+
+
 def find_root(start=None):
     """Project root = $ALLYOLO_HOME, else the first parent containing allyolo.yaml, else the repo that holds the package."""
     if os.environ.get("ALLYOLO_HOME"):
@@ -124,7 +133,7 @@ class Config:
             pp = e.get("pythonpath") or []
             pp = [pp] if isinstance(pp, str) else pp
             return {"name": name, "python": py, "pythonpath": [os.path.expanduser(str(x)) for x in pp], "source": "allyolo.yaml"}
-        local = self.envs_dir / name / "bin" / "python"
+        local = venv_bin(self.envs_dir / name)
         if local.exists():
             return {"name": name, "python": str(local), "pythonpath": [], "source": f"envs/{name}"}
         if name in OVERLAYS:
